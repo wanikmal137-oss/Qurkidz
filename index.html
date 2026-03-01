@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QurKidz - Dam Ular & Tafsir</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tambahan Script untuk Animasi Konfeti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700;900&family=Quicksand:wght@300;400;500;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background-color: #022c22; overflow-x: hidden; }
+        h1, h2, h3, h4, .font-kids { font-family: 'Fredoka', sans-serif; }
+        .font-arabic { font-family: 'Amiri', serif; direction: rtl; line-height: 1.6; }
+        .bubbly-button { transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .bubbly-button:active { transform: scale(0.95); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Kelas khas untuk pastikan tatalan (scroll) berfungsi dengan baik pada telefon */
+        .scrollable { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+
+        /* Animasi Latar Belakang Bintang */
+        @keyframes twinkle {
+            0% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+            100% { opacity: 0.7; transform: scale(1); }
+        }
+
+        /* Starry Background / Langit Malam */
+        .starry-bg {
+            background-color: #064e3b; /* Hijau Gelap Emerald-900 */
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.4) 1.5px, transparent 2px),
+                radial-gradient(circle at 85% 30%, rgba(255, 255, 255, 0.6) 2.5px, transparent 3px),
+                radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.3) 1px, transparent 2px),
+                radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.5) 1.5px, transparent 2.5px),
+                radial-gradient(circle at 75% 90%, rgba(255, 255, 255, 0.4) 1.5px, transparent 2.5px),
+                radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
+                radial-gradient(circle at 10% 85%, rgba(255, 255, 255, 0.8) 1.5px, transparent 2px),
+                radial-gradient(circle at 90% 60%, rgba(255, 255, 255, 0.5) 1px, transparent 2px);
+            background-size: 150px 150px, 200px 200px, 250px 250px, 120px 120px, 180px 180px, 220px 220px, 140px 140px, 260px 260px;
+            animation: twinkle 8s infinite alternate ease-in-out;
+        }
+
+        /* Animasi Logo Terapung */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Animasi Pop Bintang dan Toast Notifikasi */
+        @keyframes starBump {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); color: #fde047; }
+            100% { transform: scale(1); }
+        }
+        .star-bump { animation: starBump 0.4s ease-out; }
+        
+        @keyframes slideDownFadeIn {
+            from { opacity: 0; transform: translateY(-20px) translateX(-50%); }
+            to { opacity: 1; transform: translateY(0) translateX(-50%); }
+        }
+        .toast-anim { animation: slideDownFadeIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; left: 50%; transform: translateX(-50%); }
+
+        /* Logo Styles */
+        .logo-container { cursor: pointer; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; }
+        .logo-container:hover { transform: scale(1.05); }
+        .header-logo { height: 48px; width: auto; overflow: visible; }
+        
+        /* Logo Utama dipasangkan dengan animasi terapung */
+        .main-logo { height: 180px; width: auto; overflow: visible; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.05)); animation: float 4s ease-in-out infinite; }
+
+        /* SVG Logo Internal Styles */
+        .st-dark { stroke: #2a5b54; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+        .f-yellow { fill: #fddb69; }
+        .f-green { fill: #75d7a8; }
+        .f-blue { fill: #5cc8ed; }
+        .f-cream { fill: #fdf5d3; }
+        .text-stroke { font-family: 'Fredoka', sans-serif; font-weight: 900; font-size: 75px; stroke: #2a5b54; stroke-width: 16px; stroke-linejoin: round; fill: none; }
+        .text-fill { font-family: 'Fredoka', sans-serif; font-weight: 900; font-size: 75px; }
+        
+        .board-container { position: relative; width: 100%; max-width: 440px; margin: 0 auto; background: #ffffff; border-radius: 32px; padding: 20px; box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.3); border: 12px solid #e2e8f0; }
+        .game-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; position: relative; z-index: 10; }
+        .game-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-weight: 900; border-radius: 12px; position: relative; font-size: 1rem; transition: all 0.3s; box-shadow: inset 0 -4px 0 rgba(0,0,0,0.05); }
+        .cell-finish { background: linear-gradient(135deg, #fbbf24, #f59e0b) !important; color: white !important; border: 2px solid #fff; }
+        
+        .player-token { width: 34px; height: 34px; position: absolute; z-index: 50; transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); pointer-events: none; }
+        .dice-shake { animation: diceShake 0.4s infinite; }
+        @keyframes diceShake { 0% { transform: scale(1) rotate(0deg); } 25% { transform: scale(1.1) rotate(15deg); } 75% { transform: scale(1.1) rotate(-15deg); } 100% { transform: scale(1) rotate(0deg); } }
+        
+        .surah-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .surah-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body class="bg-[#022c22] starry-bg m-0 p-0 overflow-hidden h-[100dvh] w-screen">
+    <div id="app" class="h-full w-full flex flex-col max-w-2xl mx-auto bg-transparent shadow-2xl relative overflow-hidden">
+        <header class="p-4 flex items-center justify-between z-50 sticky top-0 bg-[#022c22]/80 backdrop-blur-md border-b border-emerald-900 shrink-0">
+            <div class="flex items-center gap-3">
+                <button id="backBtn" class="hidden p-2 rounded-xl bg-emerald-800/40 text-emerald-200 hover:bg-emerald-700/50 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <div class="logo-container" onclick="playSound('pop'); changeView('home')">
+                    <!-- Logo Rasmi QurKidz (Header Version) -->
+                    <svg viewBox="0 0 400 240" class="header-logo" xmlns="http://www.w3.org/2000/svg">
+                        <path class="st-dark f-yellow" d="M 260 40 A 25 25 0 1 1 240 90 A 20 20 0 1 0 260 40 Z" />
+                        <path class="st-dark f-yellow" d="M 275 60 L 277 65 L 283 65 L 278 69 L 280 75 L 275 71 L 270 75 L 272 69 L 267 65 L 273 65 Z" />
+                        <path class="st-dark f-green" d="M 115 125 Q 160 105 200 145 Q 240 105 285 125 L 285 135 Q 240 115 200 155 Q 160 115 115 135 Z" />
+                        <path class="st-dark f-cream" d="M 120 120 Q 160 100 200 140 Q 240 100 280 120 L 270 70 Q 235 55 200 95 Q 165 55 130 70 Z" />
+                        <path class="st-dark" d="M 200 95 L 200 140" />
+                        <path class="st-dark" fill="none" d="M 125 85 Q 160 70 200 110" />
+                        <path class="st-dark" fill="none" d="M 122 102 Q 160 85 200 125" />
+                        <path class="st-dark" fill="none" d="M 275 85 Q 240 70 200 110" />
+                        <path class="st-dark" fill="none" d="M 278 102 Q 240 85 200 125" />
+                        <text x="200" y="215" text-anchor="middle" class="text-stroke">
+                            <tspan class="f-green">Qur</tspan><tspan class="f-blue">Kidz</tspan>
+                        </text>
+                        <text x="200" y="215" text-anchor="middle" class="text-fill">
+                            <tspan class="f-green">Qur</tspan><tspan class="f-blue">Kidz</tspan>
+                        </text>
+                    </svg>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Penunjuk Bintang Baharu menggantikan Jom Belajar -->
+                <div id="starCounterContainer" class="flex items-center gap-1.5 bg-emerald-900/60 border border-emerald-700/50 px-3 py-1.5 rounded-full text-emerald-100 shadow-inner cursor-pointer" onclick="playSound('pop'); openAvatarSelection()">
+                    <span class="text-yellow-400 drop-shadow-md">⭐</span>
+                    <span id="starCounter" class="font-black text-sm tracking-wide">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Container untuk Notifikasi Toast -->
+        <div id="toastContainer" class="fixed top-20 z-[200] w-full flex flex-col items-center pointer-events-none"></div>
+
+        <main id="mainContent" class="flex-1 p-4 z-10 scrollable no-scrollbar pb-32">
+        </main>
+
+        <!-- Modals -->
+        <div id="gameInfoModal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/50 hidden">
+            <div class="bg-emerald-900 border border-emerald-700 rounded-[2rem] p-8 max-w-sm w-full text-center space-y-4 animate-fade-in shadow-2xl backdrop-blur-md">
+                <div id="infoIcon" class="text-6xl"></div>
+                <h3 id="infoTitle" class="text-xl font-black text-emerald-300 uppercase">Info Al-Quran</h3>
+                <p id="infoDesc" class="font-bold text-emerald-100 leading-relaxed">Penerangan info di sini.</p>
+                <button onclick="playSound('pop'); closeInfoModal()" class="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase tracking-widest bubbly-button">Faham!</button>
+            </div>
+        </div>
+
+        <!-- Dibuang 'starry-bg' supaya latar belakang membaca menjadi solid dan tenang (tiada bintang berkelip) -->
+        <div id="fullSurahView" class="absolute inset-0 z-[100] bg-[#022c22] hidden flex-col h-full">
+            <header class="p-5 flex items-center justify-between bg-[#022c22] border-b border-emerald-900 shrink-0">
+                <button onclick="playSound('pop'); closeFullSurah()" class="p-2 rounded-xl bg-emerald-900 text-emerald-200 hover:bg-emerald-800 transition-colors shadow-sm border border-emerald-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h3 id="fullSurahTitle" class="text-xl font-black text-emerald-300 uppercase tracking-tight">Nama Surah</h3>
+                <div class="w-10"></div>
+            </header>
+            <div class="flex-1 scrollable p-4 md:p-6 pb-24 no-scrollbar" id="fullSurahContent"></div>
+        </div>
+
+        <div id="quizView" class="absolute inset-0 z-[130] bg-emerald-600 hidden flex-col animate-fade-in h-full">
+            <header class="p-5 flex items-center justify-between border-b border-emerald-500/30 shrink-0">
+                <button onclick="playSound('pop'); closeQuiz()" class="p-2 rounded-xl bg-emerald-500/50 text-white hover:bg-emerald-500/70 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h3 id="quizTitle" class="text-xl font-black text-white uppercase tracking-tight">Kuiz</h3>
+                <div class="w-10"></div>
+            </header>
+            <div class="flex-1 scrollable p-4 pb-24 no-scrollbar flex flex-col justify-start" id="quizContent"></div>
+        </div>
+
+        <!-- Modal Pilih Avatar -->
+        <div id="avatarModal" class="fixed inset-0 z-[160] bg-[#022c22]/90 backdrop-blur-md hidden items-center justify-center p-4 animate-fade-in">
+            <div class="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center space-y-6 shadow-2xl">
+                <h3 class="text-2xl font-black text-emerald-600 uppercase tracking-tighter">Pilih Avatar Anda!</h3>
+                <div class="grid grid-cols-3 gap-4" id="avatarList">
+                    <!-- Digenerate oleh JS -->
+                </div>
+                <button onclick="playSound('pop'); closeAvatarSelection()" id="closeAvatarBtn" class="hidden w-full py-3 bg-gray-100 text-gray-500 rounded-2xl font-black uppercase tracking-widest bubbly-button mt-4">Batal</button>
+            </div>
+        </div>
+
+        <!-- Modal Isi Nama Pengguna (Onboarding) -->
+        <div id="nameModal" class="fixed inset-0 z-[250] bg-[#022c22]/95 backdrop-blur-md hidden flex-col items-center justify-center p-4 animate-fade-in">
+            <div class="bg-white rounded-[2.5rem] p-8 max-w-sm w-full text-center space-y-6 shadow-2xl">
+                <div class="text-6xl drop-shadow-md mb-2">👋</div>
+                <h3 class="text-3xl font-black text-emerald-600 uppercase tracking-tighter">Selamat Datang!</h3>
+                <p class="font-bold text-gray-500 text-sm">Siapakah nama kawan baru kita hari ini?</p>
+                <input type="text" id="userNameInput" placeholder="Nama Panggilan..." class="w-full bg-emerald-50 border-2 border-emerald-200 text-emerald-800 font-black text-xl rounded-2xl p-4 text-center focus:outline-none focus:border-emerald-500 placeholder-emerald-300" autocomplete="off" maxlength="12">
+                <button onclick="saveUserName()" class="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase tracking-widest bubbly-button mt-2">Mula Belajar</button>
+            </div>
+        </div>
+
+        <nav id="navbar" class="absolute bottom-0 left-0 right-0 max-w-2xl mx-auto bg-[#022c22]/95 backdrop-blur-md border-t border-emerald-900 flex justify-around p-4 z-50 shadow-2xl rounded-t-[2.5rem]">
+            <button onclick="playSound('pop'); changeView('home')" class="flex flex-col items-center gap-1 group">
+                <div class="p-2.5 rounded-2xl transition-all hover:bg-emerald-800/40 text-emerald-500/60 group-hover:text-emerald-300 group-focus:text-emerald-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600/70 group-hover:text-emerald-400 group-focus:text-emerald-400">Utama</span>
+            </button>
+            <button onclick="playSound('pop'); changeView('explore')" class="flex flex-col items-center gap-1 group">
+                <div class="p-2.5 rounded-2xl transition-all hover:bg-emerald-800/40 text-emerald-500/60 group-hover:text-emerald-300 group-focus:text-emerald-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600/70 group-hover:text-emerald-400 group-focus:text-emerald-400">Teroka</span>
+            </button>
+            <button onclick="playSound('pop'); goToPlay()" class="flex flex-col items-center gap-1 group">
+                <div class="p-2.5 rounded-2xl transition-all hover:bg-emerald-800/40 text-emerald-500/60 group-hover:text-emerald-300 group-focus:text-emerald-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600/70 group-hover:text-emerald-400 group-focus:text-emerald-400">Main</span>
+            </button>
+        </nav>
+    </div>
+
+    <script type="module">
+        // Sistem Audio Web Ringkas (Tidak perlukan fail luaran)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        window.playSound = (type) => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'pop') {
+                // Bunyi butang biasa (Pop)
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'ding') {
+                // Bunyi kuiz (Ding)
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'roll') {
+                // Bunyi dadu (Tick tick tick)
+                oscillator.type = 'square';
+                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+                
+                // Tambah sedikit gema/ulangan supaya bunyi macam dadu bergolek
+                setTimeout(() => {
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2); gain2.connect(audioCtx.destination);
+                    osc2.type = 'square';
+                    osc2.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    gain2.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain2.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc2.start(); osc2.stop(audioCtx.currentTime + 0.1);
+                }, 80);
+                setTimeout(() => {
+                    const osc3 = audioCtx.createOscillator();
+                    const gain3 = audioCtx.createGain();
+                    osc3.connect(gain3); gain3.connect(audioCtx.destination);
+                    osc3.type = 'square';
+                    osc3.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    gain3.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain3.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc3.start(); osc3.stop(audioCtx.currentTime + 0.1);
+                }, 160);
+            }
+        };
+
+        let currentView = 'home';
+        let playerPos = 1;
+        let isRolling = false;
+
+        // --- Sistem Ganjaran & State (Disimpan dalam peranti) ---
+        let userName = localStorage.getItem('qurkidz_username') || '';
+        let userStars = parseInt(localStorage.getItem('qurkidz_stars')) || 0;
+        let unlockedAvatars = JSON.parse(localStorage.getItem('qurkidz_avatars')) || [0]; // Avatar pertama percuma
+        let readSurahs = JSON.parse(localStorage.getItem('qurkidz_read')) || [];
+        let completedQuizzes = JSON.parse(localStorage.getItem('qurkidz_quizzes')) || [];
+
+        // --- Data Avatar Pemain berserta Harga ---
+        const avatars = [
+            { id: 'kucing', emoji: '🐱', bg: 'bg-orange-500', cost: 0 },
+            { id: 'angkasawan', emoji: '🧑‍🚀', bg: 'bg-blue-500', cost: 30 },
+            { id: 'puteri', emoji: '👸', bg: 'bg-pink-500', cost: 30 },
+            { id: 'robot', emoji: '🤖', bg: 'bg-slate-500', cost: 60 },
+            { id: 'wira', emoji: '🦸‍♂️', bg: 'bg-red-500', cost: 60 },
+            { id: 'ninja', emoji: '🥷', bg: 'bg-zinc-800', cost: 100 }
+        ];
+        let currentAvatar = avatars[0];
+        let hasSelectedAvatar = false;
+
+        // --- Fungsi Notifikasi & Bintang ---
+        window.updateStarsUI = () => {
+            const counter = document.getElementById('starCounter');
+            if(counter) counter.innerText = userStars;
+        };
+
+        window.addStars = (amount) => {
+            userStars += amount;
+            localStorage.setItem('qurkidz_stars', userStars);
+            updateStarsUI();
+            playSound('ding');
+            const container = document.getElementById('starCounterContainer');
+            if(container) {
+                container.classList.remove('star-bump');
+                void container.offsetWidth; // trigger reflow
+                container.classList.add('star-bump');
+            }
+        };
+
+        window.showToast = (msg) => {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = "bg-emerald-800/95 backdrop-blur-md text-emerald-50 px-5 py-2.5 rounded-full font-black text-xs md:text-sm tracking-wide shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] border border-emerald-600/50 toast-anim absolute mb-2 flex items-center gap-2 whitespace-nowrap";
+            toast.innerHTML = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px) translateX(-50%)';
+                toast.style.transition = 'all 0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 2500);
+        };
+
+        // --- Fungsi Simpan Nama Pengguna ---
+        window.saveUserName = () => {
+            const input = document.getElementById('userNameInput');
+            const name = input.value.trim();
+            if (name === '') {
+                playSound('pop');
+                showToast('Sila masukkan nama anda dahulu! 📝');
+                return;
+            }
+            playSound('ding');
+            userName = name;
+            localStorage.setItem('qurkidz_username', userName);
+            document.getElementById('nameModal').classList.add('hidden');
+            document.getElementById('nameModal').classList.remove('flex');
+            render(); // Kemaskini skrin utama dengan nama baru
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, zIndex: 300 });
+            showToast(`Ahlan Wasahlan, ${userName}! 🎉`);
+        };
+
+        const surahData = [
+            { id: 1, name: "Al-Fatihah", verses: 7, meaning: "Pembukaan", icon: "📖", summary: "Ummul Kitab, inti pati Al-Quran.", lessons: ["Puji Allah dahulu.", "Minta petunjuk jalan lurus.", "Beribadah dan memohon pertolongan hanya kepada Allah."], fact: "Wajib dibaca dalam setiap rakaat solat.", ayats: [
+                {ar: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", taf: "Dengan nama Allah Yang Maha Pemurah, lagi Maha Mengasihani."},
+                {ar: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", taf: "Segala puji tertentu bagi Allah, Tuhan yang memelihara dan mentadbirkan sekalian alam."},
+                {ar: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", taf: "Yang Maha Pemurah, lagi Maha Mengasihani."},
+                {ar: "مَٰلِكِ يَوْمِ ٱلدِّينِ", taf: "Yang Menguasai pemerintahan hari Pembalasan (hari Akhirat)."},
+                {ar: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", taf: "Engkaulah sahaja (Ya Allah) Yang Kami sembah, dan kepada Engkaulah sahaja kami memohon pertolongan."},
+                {ar: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", taf: "Tunjukilah kami jalan yang lurus."},
+                {ar: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", taf: "Iaitu jalan orang-orang yang Engkau telah kurniakan nikmat kepada mereka, bukan (jalan) orang-orang yang Engkau telah murkai, dan bukan pula (jalan) orang-orang yang sesat."}
+            ] },
+            { id: 93, name: "Ad-Duha", verses: 11, meaning: "Waktu Pagi", icon: "🌅", summary: "Ketenangan hati Nabi Muhammad SAW.", lessons: ["Allah sentiasa ada.", "Bantu anak yatim.", "Zahirkan rasa syukur atas segala nikmat kurniaan Allah."], fact: "Diturunkan selepas wahyu terhenti seketika.", ayats: [
+                {ar: "وَٱلضُّحَىٰ", taf: "Demi waktu Dhuha (pagi)."},
+                {ar: "وَٱلَّيْلِ إِذَا سَجَىٰ", taf: "Dan malam apabila ia sunyi sepi."},
+                {ar: "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", taf: "Tuhanmu tidak meninggalkanmu dan tidak benci kepadamu."},
+                {ar: "وَلَلْءَاخِرَةُ خَيْرٌ لَّكَ مِنَ ٱلْأُولَىٰ", taf: "Dan sesungguhnya akhirat itu lebih baik bagimu dari dunia."},
+                {ar: "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", taf: "Dan Tuhanmu akan memberikanmu nikmat hingga kamu puas hati."},
+                {ar: "أَلَمْ يَجِدْكَ يَتِيمًا فَـَٔاوَىٰ", taf: "Bukankah Dia mendapati engkau yatim, lalu Dia melindungi?"},
+                {ar: "وَوَجَدَكَ ضَآلًّا فَهَدَىٰ", taf: "Dan Dia mendapati engkau mencari jalan, lalu Dia memberi petunjuk?"},
+                {ar: "وَوَجَدَكَ عَآئِلًا فَأَغْنَىٰ", taf: "Dan Dia mendapati engkau miskin, lalu Dia memberikan kekayaan?"},
+                {ar: "فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ", taf: "Maka terhadap anak yatim, janganlah engkau berlaku kasar."},
+                {ar: "وَأَمَّا ٱلسَّآئِلَ فَلَا تَنْهَرْ", taf: "Dan terhadap orang yang meminta, janganlah engkau mengherdik."},
+                {ar: "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ", taf: "Dan adapun nikmat Tuhanmu, maka sebut-sebutkanlah (sebagai tanda syukur)."}
+            ] },
+            { id: 94, name: "Al-Inshirah", verses: 8, meaning: "Melapangkan", icon: "❤️", summary: "Setiap kesulitan pasti ada kemudahan.", lessons: ["Sabar hadapi ujian.", "Terus berusaha selepas selesai satu urusan.", "Letakkan pengharapan dan pergantungan hanya kepada Allah."], fact: "Sering dibaca untuk mendapatkan ketenangan dada.", ayats: [
+                {ar: "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ", taf: "Bukankah Kami telah melapangkan dadamu?"},
+                {ar: "وَوَضَعْنَا عَنكَ وِزْرَكَ", taf: "Dan Kami telah meringankan bebanmu?"},
+                {ar: "ٱلَّذِىٓ أَنقَضَ ظَهْرَكَ", taf: "Yang memberatkan tanggunganmu?"},
+                {ar: "وَرَفَعْنَا لَكَ ذِكْرَكَ", taf: "Dan Kami telah meninggikan sebutan namamu?"},
+                {ar: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", taf: "Oleh itu, maka sesungguhnya bersama kesulitan ada kemudahan."},
+                {ar: "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", taf: "Sesungguhnya bersama kesulitan ada kemudahan."},
+                {ar: "فَإِذَا فَرَغْتَ فَٱنصَبْ", taf: "Maka apabila engkau telah selesai (dari sesuatu urusan), bersungguh-sungguhlah (beribadah)."},
+                {ar: "وَإِلَىٰ رَبِّكَ فَٱرْغَب", taf: "Dan kepada Tuhanmu sahaja hendaknya engkau berharap."}
+            ] },
+            { id: 95, name: "At-Tin", verses: 8, meaning: "Buah Tin", icon: "🫒", summary: "Kemuliaan kejadian manusia.", lessons: ["Manusia adalah ciptaan yang terbaik.", "Kepentingan iman dan amal soleh.", "Meyakini keadilan Allah yang mutlak pada hari pembalasan."], fact: "Allah bersumpah dengan buah tin dan zaitun.", ayats: [
+                {ar: "وَٱلتِّينِ وَٱلزَّيْتُونِ", taf: "Demi buah Tin dan Zaitun."},
+                {ar: "وَطُورِ سِينِينَ", taf: "Dan Gunung Sinai."},
+                {ar: "وَهَٰذَا ٱلْبَلَدِ ٱلْأَمِينِ", taf: "Dan negeri (Mekah) yang aman ini."},
+                {ar: "لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍ", taf: "Sesungguhnya Kami telah menciptakan manusia dalam bentuk yang sebaik-baiknya."},
+                {ar: "ثُمَّ رَدَدْنَٰهُ أَسْفَلَ سَٰفِلِينَ", taf: "Kemudian Kami kembalikan dia ke tempat yang serendah-rendahnya (neraka)."},
+                {ar: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ", taf: "Kecuali orang-orang yang beriman dan beramal soleh, maka bagi mereka pahala yang tidak putus-putus."},
+                {ar: "فَمَا يُكَذِّبُكَ بَعْدُ بِٱلدِّينِ", taf: "Maka apakah yang menyebabkan mereka mendustakanmu tentang hari pembalasan?"},
+                {ar: "أَلَيْسَ ٱللَّهُ بِأَحْكَمِ ٱلْحَٰكِمِينَ", taf: "Bukankah Allah adalah Hakim yang seadil-adilnya?"}
+            ] },
+            { id: 96, name: "Al-'Alaq", verses: 19, meaning: "Segumpal Darah", icon: "🩸", summary: "Wahyu pertama (Iqra).", lessons: ["Kepentingan ilmu pengetahuan.", "Membaca adalah kunci ilmu.", "Jauhi sifat sombong dan melampaui batas kerana rasa serba cukup."], fact: "Lima ayat pertama diturunkan di Gua Hira'.", ayats: [
+                {ar: "ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ", taf: "Bacalah dengan nama Tuhanmu yang menciptakan."},
+                {ar: "خَلَقَ ٱلْإِنسَٰنَ مِنْ عَلَقٍ", taf: "Dia menciptakan manusia dari segumpal darah."},
+                {ar: "ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ", taf: "Bacalah, dan Tuhanmu Yang Maha Pemurah."},
+                {ar: "ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ", taf: "Yang mengajar manusia dengan pena."},
+                {ar: "عَلَّمَ ٱلْإِنسَٰنَ مَا لَمْ يَعْلَمْ", taf: "Dia mengajar manusia apa yang tidak diketahuinya."},
+                {ar: "كَلَّآ ۖ إِنَّ ٱلْإِنسَٰنَ لَيَطْغَىٰٓ", taf: "Ketahuilah! Sesungguhnya manusia benar-benar melampaui batas."},
+                {ar: "أَن رَّءَاهُ ٱسْتَغْنَىٰٓ", taf: "Kerana dia melihat dirinya serba cukup."},
+                {ar: "إِنَّ إِلَىٰ رَبِّكَ ٱلرُّجْعَىٰ", taf: "Sesungguhnya kepada Tuhanmulah tempat kembali."},
+                {ar: "أَرَءَيْتَ ٱلَّذِى يَنْهَىٰ", taf: "Adakah engkau melihat orang yang melarang?"},
+                {ar: "عَبْدًا إِذَا صَلَّىٰٓ", taf: "Seorang hamba apabila dia mengerjakan solat."},
+                {ar: "أَرَءَيْتَ إِن كَانَ عَلَى ٱلْهُدَىٰٓ", taf: "Adakah engkau melihat jika dia berada di atas kebenaran?"},
+                {ar: "أَوْ أَمَرَ بِٱلتَّقْوَىٰٓ", taf: "Atau dia menyuruh bertaqwa?"},
+                {ar: "أَرَءَيْتَ إِن كَذَّبَ وَتَوَلَّىٰٓ", taf: "Adakah engkau melihat jika dia mendustakan dan berpaling?"},
+                {ar: "أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ", taf: "Tidakkah dia mengetahui bahawa Allah melihat?"},
+                {ar: "كَلَّا لَئِن لَّمْ يَنتَهِ لَنَسْفَعًۢا بِٱلنَّاصِيَةِ", taf: "Janganlah begitu! Jika dia tidak berhenti, Kami akan tarik ubun-ubunnya."},
+                {ar: "نَاصِيَةٍ كَٰذِبَةٍ خَاطِئَةٍ", taf: "Iaitu ubun-ubun orang yang mendustakan lagi bersalah."},
+                {ar: "فَلْيَدْعُ نَادِيَهُۥ", taf: "Maka biarlah dia memanggil kumpulannya."},
+                {ar: "سَنَدْعُ ٱلزَّبَانِيَةَ", taf: "Kami pula akan memanggil malaikat Zabaniyah (neraka)."},
+                {ar: "كَلَّا لَا تُطِعْهُ وَٱسْجُدْ وَٱقْتَرِب", taf: "Janganlah begitu! Janganlah engkau patuh kepadanya; dan sujudlah serta dekatkanlah dirimu (kepada Allah)."}
+            ] },
+            { id: 97, name: "Al-Qadr", verses: 5, meaning: "Kemuliaan", icon: "🌙", summary: "Malam Lailatul Qadar.", lessons: ["Kejar keberkatan malam 1000 bulan.", "Al-Quran turun pada malam ini.", "Perbanyakkan amal ibadah pada 10 malam terakhir Ramadan."], fact: "Satu malam yang lebih baik daripada 83 tahun ibadah.", ayats: [
+                {ar: "إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ", taf: "Sesungguhnya Kami telah menurunkan (Al-Quran) ini pada malam Lailatul Qadar."},
+                {ar: "وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ", taf: "Dan tahukah engkau apa itu malam Lailatul Qadar?"},
+                {ar: "لَيْلَةُ ٱلْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ", taf: "Malam Lailatul Qadar itu lebih baik daripada seribu bulan."},
+                {ar: "تَنَزَّلُ ٱلْمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ", taf: "Pada malam itu, turun malaikat-malaikat dan Jibril dengan izin Tuhan mereka membawa segala perkara."},
+                {ar: "سَلَٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ", taf: "Sejahteralah malam itu hingga terbit fajar."}
+            ] },
+            { id: 98, name: "Al-Bayyinah", verses: 8, meaning: "Bukti Nyata", icon: "📜", summary: "Kebenaran agama Islam.", lessons: ["Ikhlas dalam melakukan ibadah.", "Al-Quran adalah bukti paling kuat.", "Syurga menanti orang beriman, manakala neraka bagi yang ingkar."], fact: "Menerangkan perbezaan antara jalan yang benar dan sesat.", ayats: [
+                {ar: "لَمْ يَكُنِ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَٰبِ وَٱلْمُشْرِكِينَ مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ ٱلْبَيِّنَةُ", taf: "Orang-orang yang kafir tidak akan meninggalkan (kepercayaan mereka) sehingga datang bukti yang nyata."},
+                {ar: "رَسُولٌ مِّنَ ٱللَّهِ يَتْلُوا۟ صُحُفًا مُّطَهَّرَةً", taf: "Iaitu seorang Rasul dari Allah yang membacakan lembaran-lembaran suci."},
+                {ar: "فِيهَا كُتُبٌ قَيِّمَةٌ", taf: "Di dalamnya terkandung hukum-hukum yang benar."},
+                {ar: "وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبِ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ", taf: "Dan tidaklah berpecah belah Ahli Kitab melainkan setelah datang bukti kepada mereka."},
+                {ar: "وَمَآ أُمِرُوٓا۟ إِلَّا لِيَعْبُدُوا۟ ٱللَّهَ مُخْلِصِينَ لَهُ ٱلدِّينَ حُنَفَآءَ وَيُقِيمُوا۟ ٱلصَّلَٰوةَ وَيُؤْتُوا۟ ٱلزَّكَٰوةَ ۚ وَذَٰلِكَ دِينُ ٱلْقَيِّمَةِ", taf: "Padahal mereka tidak diperintah melainkan untuk menyembah Allah dengan ikhlas, mendirikan solat serta zakat."},
+                {ar: "إِنَّ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَٰبِ وَٱلْمُشْرِكِينَ فِى نَارِ جَهَنَّمَ خَٰلِدِينَ فِيهَآ ۚ أُو۟لَٰٓئِكَ هُمْ شَرُّ ٱلْبَرِيَّةِ", taf: "Sesungguhnya orang-orang kafir itu akan kekal di dalam neraka Jahanam. Mereka itulah seburuk-buruk makhluk."},
+                {ar: "إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ أُو۟لَٰٓئِكَ هُمْ خَيْرُ ٱلْبَرِيَّةِ", taf: "Sesungguhnya orang-orang yang beriman dan beramal soleh, mereka itulah sebaik-baik makhluk."},
+                {ar: "جَزَآؤُهُمْ عِندَ رَبِّهِمْ جَنَّٰتُ عَدْنٍ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ خَٰلِدِينَ فِيهَآ أَبَدًا ۖ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ ۚ ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ", taf: "Balasan mereka ialah syurga 'Adn. Allah reda kepada mereka dan mereka reda kepada-Nya."}
+            ] },
+            { id: 99, name: "Az-Zalzalah", verses: 8, meaning: "Kegoncangan", icon: "🌍", summary: "Gambaran tentang hari kiamat.", lessons: ["Kebaikan sekecil zarah akan dibalas.", "Bumi akan menceritakan segalanya pada akhirat.", "Setiap amal perbuatan manusia akan dibentangkan kelak."], fact: "Bumi akan mengeluarkan segala isinya ketika kiamat.", ayats: [
+                {ar: "إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا", taf: "Apabila bumi digoncangkan dengan goncangan yang dahsyat."},
+                {ar: "وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا", taf: "Dan bumi mengeluarkan segala isinya."},
+                {ar: "وَقَالَ ٱلْإِنسَٰنُ مَا لَهَا", taf: "Dan manusia bertanya: Kenapa dengan bumi ini?"},
+                {ar: "يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا", taf: "Pada hari itu bumi menceritakan khabarnya."},
+                {ar: "بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا", taf: "Kerana sesungguhnya Tuhanmu telah memerintahkannya."},
+                {ar: "يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًا لِّيُرَوْا۟ أَعْمَٰلَهُمْ", taf: "Pada hari itu manusia keluar dalam kumpulan berasingan untuk diperlihatkan amal mereka."},
+                {ar: "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ", taf: "Sesiapa yang melakukan kebaikan sebesar zarah, nescaya dia akan melihatnya."},
+                {ar: "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ", taf: "Dan sesiapa yang melakukan kejahatan sebesar zarah, nescaya dia akan melihatnya."}
+            ] },
+            { id: 100, name: "Al-'Adiyat", verses: 11, meaning: "Kuda Perang", icon: "🐎", summary: "Kesetiaan dan kekuatan.", lessons: ["Bersyukur atas nikmat yang diberi.", "Jangan tamak akan harta benda.", "Segala rahsia yang disembunyikan dalam dada akan terbongkar kelak."], fact: "Kuda yang berlari kencang hingga mencetuskan api.", ayats: [
+                {ar: "وَٱلْعَٰدِيَٰتِ ضَبْحًا", taf: "Demi kuda perang yang berlari kencang dengan tercungap-cungap."},
+                {ar: "فَٱلْمُورِيَٰتِ قَدْحًا", taf: "Dan yang mencetuskan api dengan hentakan kakinya."},
+                {ar: "فَٱلْمُغِيرَٰتِ صُبْحًا", taf: "Dan yang menyerang musuh pada waktu pagi."},
+                {ar: "فَأَثَرْنَ بِهِۦ نَقْعًا", taf: "Lalu menerbangkan debu pada waktu itu."},
+                {ar: "فَوَسَطْنَ بِهِۦ جَمْعًا", taf: "Lalu menyerbu ke tengah kumpulan musuh."},
+                {ar: "إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ لَكَنُودٌ", taf: "Sesungguhnya manusia itu sangat tidak bersyukur kepada Tuhannya."},
+                {ar: "وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ", taf: "Dan sesungguhnya dia sendiri menjadi saksi atas tindakannya itu."},
+                {ar: "وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ", taf: "Dan sesungguhnya dia sangat tamak kepada harta benda."},
+                {ar: "۞ أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِى ٱلْقُبُورِ", taf: "Tidakkah dia tahu apabila dibangkitkan apa yang ada dalam kubur?"},
+                {ar: "وَحُصِّلَ مَا فِى ٱلصُّدُورِ", taf: "Dan didedahkan apa yang ada dalam dada?"},
+                {ar: "إِنَّ رَبَّهُم بِهِمْ يَوْمَئِذٍ لَّخَبِيرٌۢ", taf: "Sesungguhnya Tuhan mereka Maha Mengetahui tentang mereka pada hari itu."}
+            ] },
+            { id: 101, name: "Al-Qari'ah", verses: 11, meaning: "Hari Kiamat", icon: "🌋", summary: "Kedahsyatan hari pembalasan.", lessons: ["Perbanyakkan amal kebaikan.", "Gerun terhadap seksaan neraka.", "Timbangan amal penentu nasib kita ke syurga atau neraka."], fact: "Manusia akan menjadi seperti anai-anai yang berterbangan.", ayats: [
+                {ar: "ٱلْقَارِعَةُ", taf: "Hari yang menggemparkan (Kiamat)."},
+                {ar: "مَا ٱلْقَارِعَةُ", taf: "Apakah hari yang menggemparkan itu?"},
+                {ar: "وَمَآ أَدْرَىٰكَ مَا ٱلْقَارِعَةُ", taf: "Dan tahukah engkau apakah hari yang menggemparkan itu?"},
+                {ar: "يَوْمَ يَكُونُ ٱلنَّاسُ كَٱلْفَرَاشِ ٱلْمَبْثُوثِ", taf: "Hari manusia menjadi seperti anai-anai yang berterbangan."},
+                {ar: "وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ", taf: "Dan gunung-ganang menjadi seperti bulu yang dibusur."},
+                {ar: "فَأَمَّا مَن ثَقُلَتْ مَوَٰزِينُهُۥ", taf: "Maka sesiapa yang berat timbangan amal baiknya,"},
+                {ar: "فَهُوَ فِى عِيشَةٍ رَّاضِيَةٍ", taf: "Maka dia berada dalam kehidupan yang senang lenang."},
+                {ar: "وَأَمَّا مَن خَفَّتْ مَوَٰزِينُهُۥ", taf: "Dan sesiapa yang ringan timbangan amal baiknya,"},
+                {ar: "فَأُمُّهُۥ هَاوِيَةٌ", taf: "Maka tempat kembalinya ialah neraka Hawiyah."},
+                {ar: "وَمَآ أَدْرَىٰكَ مَا هِيَهْ", taf: "Dan tahukah engkau apa itu Hawiyah?"},
+                {ar: "نَارٌ حَامِيَةٌۢ", taf: "Iaitu api yang sangat panas."}
+            ] },
+            { id: 102, name: "At-Takathur", verses: 8, meaning: "Bermegah-megah", icon: "💰", summary: "Bahaya mencintai dunia secara berlebihan.", lessons: ["Dunia ini hanyalah sementara.", "Jangan lalai dengan harta sehingga lupa akhirat.", "Setiap nikmat dunia akan disoal dan dihisab di akhirat kelak."], fact: "Manusia sering hanya sedar apabila sudah masuk ke dalam kubur.", ayats: [
+                {ar: "أَلْهَىٰكُمُ ٱلتَّكَاثُرُ", taf: "Kamu telah dilalaikan oleh perlumbaan bermegah-megah dengan harta."},
+                {ar: "حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ", taf: "Sehingga kamu masuk ke dalam kubur."},
+                {ar: "كَلَّا سَوْفَ تَعْلَمُونَ", taf: "Jangan begitu! Kelak kamu akan mengetahui."},
+                {ar: "ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ", taf: "Sekali lagi jangan begitu! Kelak kamu akan mengetahui."},
+                {ar: "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ", taf: "Demi sesungguhnya! Jika kamu mengetahui dengan pengetahuan yang yakin."},
+                {ar: "لَتَرَوُنَّ ٱلْجَحِيمَ", taf: "Nescaya kamu akan melihat neraka Jahim."},
+                {ar: "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ", taf: "Kemudian kamu benar-benar akan melihatnya dengan mata sendiri (yakin)."},
+                {ar: "ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ عَنِ ٱلنَّعِيمِ", taf: "Kemudian kamu akan ditanya pada hari itu tentang segala nikmat."}
+            ] },
+            { id: 103, name: "Al-'Asr", verses: 3, meaning: "Masa", icon: "⏳", summary: "Kepentingan menghargai masa dalam kehidupan.", lessons: ["Gunakan masa dengan iman dan amal.", "Saling berpesan dengan kebenaran dan kesabaran.", "Masa berlalu sangat pantas dan tidak akan dapat diulang kembali."], fact: "Antara surah yang paling pendek tetapi paling padat maknanya.", ayats: [
+                {ar: "وَٱلْعَصْرِ", taf: "Demi Masa!"},
+                {ar: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ", taf: "Sesungguhnya manusia itu dalam kerugian."},
+                {ar: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", taf: "Kecuali orang-orang yang beriman dan beramal soleh, serta berpesan dengan kebenaran dan kesabaran."}
+            ] },
+            { id: 104, name: "Al-Humazah", verses: 9, meaning: "Pengumpat", icon: "🗣️", summary: "Larangan mengumpat dan mencela sesama manusia.", lessons: ["Jagalah lidah daripada menyakiti orang.", "Harta tidak akan mengekalkan kita di dunia.", "Perbuatan mengumpat dan mencela bakal mengundang azab Allah."], fact: "Ancaman pedih bagi mereka yang suka mengumpul harta dan menghina orang.", ayats: [
+                {ar: "وَيْلٌ لِّكُلِّ هُمَزَةٍ لُّمَزَةٍ", taf: "Kecelakaan besar bagi tiap-tiap pengumpat dan pencela,"},
+                {ar: "ٱلَّذِى جَمَعَ مَالًا وَعَدَّدَهُۥ", taf: "Yang mengumpulkan harta dan berulang-ulang menghitungnya."},
+                {ar: "يَحْسَبُ أَنَّ مَالَهُۥٓ أَخْلَدَهُۥ", taf: "Dia menyangka hartanya itu dapat mengekalkannya."},
+                {ar: "كَلَّا ۖ لَيُنۢبَذَنَّ فِى ٱلْحُطَمَةِ", taf: "Tidak sekali-kali! Sesungguhnya dia akan dicampakkan ke dalam Al-Hutamah."},
+                {ar: "وَمَآ أَدْرَىٰكَ مَا ٱلْحُطَمَةُ", taf: "Dan tahukah engkau apa itu Al-Hutamah?"},
+                {ar: "نَارُ ٱللَّهِ ٱلْمُوقَدَةُ", taf: "Iaitu api Allah yang dinyalakan."},
+                {ar: "ٱلَّتِى تَطَّلِعُ عَلَى ٱلْأَفْـِٔدَةِ", taf: "Yang naik membakar hati-hati manusia."},
+                {ar: "إِنَّهَا عَلَيْهِم مُّؤْصَدَةٌ", taf: "Sesungguhnya api itu ditutup rapat atas mereka,"},
+                {ar: "فِى عَمَدٍ مُّمَدَّدَةٍۭ", taf: "Dalam keadaan mereka diikat pada tiang-tiang yang panjang."}
+            ] },
+            { id: 105, name: "Al-Fil", verses: 5, meaning: "Gajah", icon: "🐘", summary: "Kisah tentera gajah Abrahah yang ingin menyerang Kaabah.", lessons: ["Allah adalah pelindung mutlak Kaabah.", "Kekuatan Allah tiada tandingannya.", "Rancangan jahat manusia sentiasa kalah dengan kehendak Allah."], fact: "Kisah burung Ababil yang membawa batu api dari neraka.", ayats: [
+                {ar: "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَٰبِ ٱلْفِيلِ", taf: "Tidakkah engkau lihat bagaimana Tuhanmu melakukan kepada tentera gajah?"},
+                {ar: "أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍ", taf: "Bukankah Dia telah menjadikan rancangan jahat mereka sia-sia?"},
+                {ar: "وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ", taf: "Dan Dia telah menghantar kepada mereka burung-burung Ababil?"},
+                {ar: "تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ", taf: "Yang melemparkan mereka dengan batu-batu dari tanah yang dibakar?"},
+                {ar: "فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُولٍۭ", taf: "Lalu Dia menjadikan mereka seperti daun-daun yang dimakan ulat."}
+            ] },
+            { id: 106, name: "Quraish", verses: 4, meaning: "Suku Quraisy", icon: "🐪", summary: "Peringatan tentang nikmat keamanan dan rezeki.", lessons: ["Bersyukur atas keamanan negara.", "Sembahlah Tuhan pemilik Kaabah ini.", "Makanan dan rasa selamat adalah nikmat rezeki yang sangat besar."], fact: "Suku Quraisy berdagang pada musim sejuk dan musim panas.", ayats: [
+                {ar: "لِإِيلَٰفِ قُرَيْشٍ", taf: "Kerana kebiasaan aman suku Quraisy."},
+                {ar: "إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ", taf: "Iaitu kebiasaan mereka berdagang pada musim sejuk dan musim panas."},
+                {ar: "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ", taf: "Maka hendaklah mereka menyembah Tuhan pemilik Rumah (Kaabah) ini."},
+                {ar: "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍ وَءَامَنَهُم مِّنْ خَوْفٍۭ", taf: "Yang telah memberi mereka makan bagi menghilangkan lapar dan mengamankan mereka dari ketakutan."}
+            ] },
+            { id: 107, name: "Al-Ma'un", verses: 7, meaning: "Barangan Berguna", icon: "🤲", summary: "Sifat-sifat buruk orang yang mendustakan agama.", lessons: ["Bantulah orang miskin dan anak yatim.", "Jangan riyak dalam mengerjakan solat.", "Ibadah yang ikhlas mesti disusuli akhlak yang baik sesama manusia."], fact: "Mengingatkan kita tentang tanggungjawab kebajikan sosial.", ayats: [
+                {ar: "أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ", taf: "Tahukah engkau orang yang mendustakan hari pembalasan?"},
+                {ar: "فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ", taf: "Itulah orang yang mengherdik anak yatim,"},
+                {ar: "وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ", taf: "Dan tidak menganjurkan untuk memberi makan orang miskin."},
+                {ar: "فَوَيْلٌ لِّلْمُصَلِّينَ", taf: "Maka kecelakaanlah bagi orang-orang yang solat,"},
+                {ar: "ٱلَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ", taf: "Iaitu mereka yang lalai daripada menyempurnakan solatnya,"},
+                {ar: "ٱلَّذِينَ هُمْ يُرَآءُونَ", taf: "Iaitu mereka yang bertindak riyak,"},
+                {ar: "وَيَمْنَعُونَ ٱلْمَاعُونَ", taf: "Dan mereka yang enggan memberikan bantuan (barangan berguna)."}
+            ] },
+            { id: 108, name: "Al-Kauthar", verses: 3, meaning: "Nikmat Berlimpah", icon: "🏞️", summary: "Pemberian nikmat Allah yang banyak kepada Nabi.", lessons: ["Solatlah dan lakukanlah ibadah korban.", "Allah adalah pembela orang yang benar.", "Allah SWT membalas ketaatan hamba-Nya dengan nikmat yang sangat luas."], fact: "Merupakan surah yang paling pendek dalam Al-Quran.", ayats: [
+                {ar: "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ", taf: "Sesungguhnya Kami telah mengurniakan kepadamu (wahai Muhammad) Al-Kauthar (nikmat yang banyak)."},
+                {ar: "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", taf: "Oleh itu, kerjakanlah solat kerana Tuhanmu dan sembelihlah korban."},
+                {ar: "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ", taf: "Sesungguhnya orang yang membencimu, dialah yang terputus (dari rahmat)."}
+            ] },
+            { id: 109, name: "Al-Kafirun", verses: 6, meaning: "Orang Kafir", icon: "🚫", summary: "Ketegasan dalam menjaga akidah.", lessons: ["Bagimu agamamu, dan bagiku agamaku.", "Tegas dalam urusan tauhid.", "Tiada sebarang kompromi apabila melibatkan soal akidah."], fact: "Sering dibaca oleh Nabi ketika solat sunat fajar.", ayats: [
+                {ar: "قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ", taf: "Katakanlah: Wahai orang-orang kafir!"},
+                {ar: "لَآ أَعْبُدُ مَا تَعْبُدُونَ", taf: "Aku tidak akan menyembah apa yang kamu sembah."},
+                {ar: "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ", taf: "Dan kamu tidak mahu menyembah apa yang aku sembah."},
+                {ar: "وَلَآ أَنَا۟ عَابِدٌ مَّا عَبَدتُّمْ", taf: "Dan aku tidak akan menyembah apa yang kamu telah sembah."},
+                {ar: "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ", taf: "Dan kamu tidak mahu menyembah apa yang aku sembah."},
+                {ar: "لَكُمْ دِينُكُمْ وَلِىَ دِينِ", taf: "Bagi kamu agama kamu, dan bagiku agamaku."}
+            ] },
+            { id: 110, name: "An-Nasr", verses: 3, meaning: "Pertolongan", icon: "🏳️", summary: "Kemenangan Islam ketika pembukaan kota Mekah.", lessons: ["Bertasbihlah kepada Allah apabila memperoleh kejayaan.", "Sentiasa memohon ampun kepada Allah.", "Sentiasa beringat bahawa setiap kemenangan datangnya dari Allah."], fact: "Surah terakhir yang diturunkan secara lengkap kepada Nabi.", ayats: [
+                {ar: "إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ", taf: "Apabila datang pertolongan Allah dan kemenangan (Mekah),"},
+                {ar: "وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًا", taf: "Dan engkau melihat manusia masuk ke dalam agama Allah beramai-ramai,"},
+                {ar: "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا", taf: "Maka bertasbihlah dengan memuji Tuhanmu dan mohonlah ampun; sesungguhnya Dia Maha Penerima taubat."}
+            ] },
+            { id: 111, name: "Al-Masad", verses: 5, meaning: "Sabut", icon: "🔥", summary: "Balasan pedih bagi penentang Islam.", lessons: ["Harta tidak dapat menyelamatkan kita dari api neraka.", "Isteri Abu Lahab juga akan menerima hukuman yang sama.", "Keturunan yang mulia tidak menjamin syurga jika menolak kebenaran."], fact: "Abu Lahab merupakan bapa saudara Nabi sendiri.", ayats: [
+                {ar: "تَبَّتْ يَدَآ أَبِى لَهَبٍ وَتَبَّ", taf: "Binasalah kedua-dua tangan Abu Lahab, dan binasalah dia!"},
+                {ar: "مَآ أَغْنَىٰ عَنْهُ مَالُهُۥ وَمَا كَسَبَ", taf: "Hartanya dan apa yang diusahakannya tidak dapat menolongnya."},
+                {ar: "سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ", taf: "Kelak dia akan masuk ke dalam api neraka yang marak menjulang."},
+                {ar: "وَٱمْرَأَتُهُۥ حَمَّالَةَ ٱلْحَطَبِ", taf: "Dan isterinya juga, pembawa kayu api (tukang fitnah)."},
+                {ar: "فِى جِيدِهَا حَبْلٌ مِّن مَّسَدٍۭ", taf: "Di lehernya ada tali daripada sabut yang dipintal."}
+            ] },
+            { id: 112, name: "Al-Ikhlas", verses: 4, meaning: "Ikhlas/Esa", icon: "☝️", summary: "Sifat-sifat Allah Yang Maha Esa.", lessons: ["Allah tidak beranak dan tidak diperanakkan.", "Tiada sesiapa pun yang setara dengan-Nya.", "Jadikan Allah SWT satu-satunya tempat bergantung dan memohon hajat."], fact: "Membaca surah ini menyamai satu pertiga (1/3) Al-Quran.", ayats: [
+                {ar: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", taf: "Katakanlah (wahai Muhammad): Dialah Allah Yang Maha Esa."},
+                {ar: "ٱللَّهُ ٱلصَّمَدُ", taf: "Allah Yang menjadi tumpuan sekalian makhluk untuk memohon sebarang hajat."},
+                {ar: "لَمْ يَلِدْ وَلَمْ يُولَدْ", taf: "Ia tidak beranak, dan Ia pula tidak diperanakkan."},
+                {ar: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", taf: "Dan tidak ada sesiapa pun yang setara dengan-Nya."}
+            ] },
+            { id: 113, name: "Al-Falaq", verses: 5, meaning: "Waktu Subuh", icon: "🌄", summary: "Memohon perlindungan daripada segala kejahatan.", lessons: ["Lindungi diri daripada gangguan sihir dan malam.", "Jauhi sifat hasad dengki.", "Berlindunglah sentiasa dengan Allah, Tuhan yang mencipta alam."], fact: "Dikenali sebagai Al-Mu'awwidhatain bersama surah An-Nas.", ayats: [
+                {ar: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", taf: "Katakanlah: Aku berlindung kepada Tuhan yang menciptakan sekalian subuh,"},
+                {ar: "مِن شَرِّ مَا خَلَقَ", taf: "Dari kejahatan makhluk-makhluk yang Dia ciptakan,"},
+                {ar: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", taf: "Dan dari kejahatan malam apabila ia telah gelap gelita,"},
+                {ar: "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ", taf: "Dan dari kejahatan tukang-tukang sihir yang menghembus pada simpulan tali,"},
+                {ar: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", taf: "Dan dari kejahatan orang yang dengki apabila dia melakukan dengkinya."}
+            ] },
+            { id: 114, name: "An-Nas", verses: 6, meaning: "Manusia", icon: "👥", summary: "Perlindungan daripada bisikan jahat syaitan.", lessons: ["Syaitan membisikkan kejahatan dalam dada manusia.", "Allah adalah Raja dan Tuhan segala manusia.", "Sentiasa berwaspada terhadap tipu daya syaitan sama ada jin atau manusia."], fact: "Surah yang terakhir dalam susunan mushaf Al-Quran.", ayats: [
+                {ar: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", taf: "Katakanlah: Aku berlindung kepada Tuhan sekalian manusia,"},
+                {ar: "مَلِكِ ٱلنَّاسِ", taf: "Raja sekalian manusia,"},
+                {ar: "إِلَٰهِ ٱلنَّاسِ", taf: "Tuhan sekalian manusia,"},
+                {ar: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", taf: "Dari kejahatan bisikan syaitan yang timbul tenggelam,"},
+                {ar: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", taf: "Yang membisikkan kejahatan dalam dada manusia,"},
+                {ar: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", taf: "Iaitu daripada kalangan jin dan manusia."}
+            ] }
+        ];
+
+        // Memasukkan data kuiz 5 soalan berserta "Padanan Maksud" untuk semua surah
+        const quizDataMap = {
+            1: [
+                {q:"Apakah maksud Al-Fatihah?", opts:["Manusia", "Pembukaan", "Waktu Subuh"], ans:1},
+                {q:"Berapakah bilangan ayat surah ini?", opts:["5", "6", "7"], ans:2},
+                {q:"Bila surah ini wajib dibaca?", opts:["Sebelum tidur", "Setiap rakaat solat", "Ketika musafir"], ans:1},
+                {q:"Padanan Maksud: 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ'", opts:["Segala puji bagi Allah, Tuhan sekalian alam", "Yang Maha Pemurah", "Tunjukilah kami jalan lurus"], ans:0},
+                {q:"Padanan Maksud: 'مَٰلِكِ يَوْمِ ٱلدِّينِ'", opts:["Jalan orang yang sesat", "Dengan nama Allah", "Yang Menguasai hari Pembalasan"], ans:2}
+            ],
+            93: [
+                {q:"Apakah maksud Ad-Duha?", opts:["Waktu Pagi", "Waktu Malam", "Waktu Senja"], ans:0},
+                {q:"Surah ini diturunkan untuk memberi ketenangan kepada?", opts:["Nabi Musa", "Nabi Isa", "Nabi Muhammad SAW"], ans:2},
+                {q:"Apakah pesan Allah terhadap anak yatim?", opts:["Jangan berlaku kasar", "Biarkan mereka", "Jauhi mereka"], ans:0},
+                {q:"Padanan Maksud: 'مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ'", opts:["Tuhanmu tidak meninggalkanmu & tak benci", "Demi waktu Dhuha", "Akhirat lebih baik dari dunia"], ans:0},
+                {q:"Padanan Maksud: 'وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ'", opts:["Jangan mengherdik peminta", "Sebut-sebutkanlah nikmat Tuhanmu", "Dia mendapati engkau miskin"], ans:1}
+            ],
+            94: [
+                {q:"Maksud Al-Inshirah ialah?", opts:["Menyempitkan", "Melapangkan", "Kesedihan"], ans:1},
+                {q:"Apakah yang wujud bersama kesulitan?", opts:["Ujian", "Kemudahan", "Hukuman"], ans:1},
+                {q:"Surah ini menceritakan tentang kelapangan apa?", opts:["Kelapangan dada Nabi", "Kelapangan rezeki", "Kelapangan masa"], ans:0},
+                {q:"Padanan Maksud: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ'", opts:["Dan Kami ringankan bebanmu", "Bukankah Kami telah melapangkan dadamu?", "Selesai urusan, bersungguhlah"], ans:1},
+                {q:"Padanan Maksud: 'وَوَضَعْنَا عَنكَ وِزْرَكَ'", opts:["Dan Kami telah meringankan bebanmu", "Yang memberatkan tanggunganmu", "Sesungguhnya bersama kesulitan"], ans:0}
+            ],
+            95: [
+                {q:"Allah bersumpah dengan buah Tin dan buah apa?", opts:["Epal", "Anggur", "Zaitun"], ans:2},
+                {q:"Manusia diciptakan dalam bentuk yang?", opts:["Paling lemah", "Sebaik-baiknya", "Biasa-biasa"], ans:1},
+                {q:"Siapakah yang tidak dikembalikan ke tempat rendah?", opts:["Orang kaya", "Orang beriman & amal soleh", "Orang bijak"], ans:1},
+                {q:"Padanan Maksud: 'وَطُورِ سِينِينَ'", opts:["Dan negeri yang aman", "Demi buah Tin", "Dan Gunung Sinai"], ans:2},
+                {q:"Padanan Maksud: 'أَلَيْسَ ٱللَّهُ بِأَحْكَمِ ٱلْحَٰكِمِينَ'", opts:["Bukankah Allah Hakim seadil-adilnya?", "Kecuali orang yang beriman", "Apakah yang dustakanmu"], ans:0}
+            ],
+            96: [
+                {q:"Ayat pertama yang diturunkan berbunyi?", opts:["Iqra' (Bacalah)", "Sujudlah", "Berpuasalah"], ans:0},
+                {q:"Wahyu pertama ini diturunkan di mana?", opts:["Gua Thur", "Gua Hira'", "Kaabah"], ans:1},
+                {q:"Allah mengajar manusia dengan menggunakan?", opts:["Lisan", "Pena (Tulisan)", "Akal sahaja"], ans:1},
+                {q:"Padanan Maksud: 'خَلَقَ ٱلْإِنسَٰنَ مِنْ عَلَقٍ'", opts:["Bacalah dengan nama Tuhanmu", "Mencipta manusia dari segumpal darah", "Yang Maha Pemurah"], ans:1},
+                {q:"Padanan Maksud: 'عَلَّمَ ٱلْإِنسَٰنَ مَا لَمْ يَعْلَمْ'", opts:["Dia ajar manusia apa yang tak diketahui", "Janganlah begitu! Jangan patuh", "Adakah engkau melihat orang melarang"], ans:0}
+            ],
+            97: [
+                {q:"Lailatul Qadar lebih baik daripada?", opts:["100 bulan", "1000 bulan", "10,000 bulan"], ans:1},
+                {q:"Kitab apa yang turun pada malam ini?", opts:["Taurat", "Zabur", "Al-Quran"], ans:2},
+                {q:"Siapakah yang turun pada malam tersebut?", opts:["Nabi-nabi", "Malaikat & Jibril", "Bintang-bintang"], ans:1},
+                {q:"Padanan Maksud: 'إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ'", opts:["Tahukah engkau Lailatul Qadar?", "Kami turunkan Al-Quran pada Lailatul Qadar", "Malam itu sejahtera"], ans:1},
+                {q:"Padanan Maksud: 'سَلَٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ'", opts:["Turun malaikat dengan izin Tuhan", "Lailatul Qadar lebih baik dari 1000 bulan", "Sejahteralah malam itu hingga terbit fajar"], ans:2}
+            ],
+            98: [
+                {q:"Maksud Al-Bayyinah ialah?", opts:["Orang Kafir", "Bukti Nyata", "Segumpal Darah"], ans:1},
+                {q:"Orang beriman dan beramal soleh digelar sebagai?", opts:["Sebaik-baik makhluk", "Seburuk makhluk", "Orang biasa"], ans:0},
+                {q:"Balasan bagi sebaik-baik makhluk ialah?", opts:["Neraka Jahanam", "Syurga 'Adn", "Harta Dunia"], ans:1},
+                {q:"Padanan Maksud: 'رَسُولٌ مِّنَ ٱللَّهِ'", opts:["Bukti yang nyata", "Ahli Kitab", "Seorang Rasul dari Allah"], ans:2},
+                {q:"Padanan Maksud: 'أُو۟لَٰٓئِكَ هُمْ شَرُّ ٱلْبَرِيَّةِ'", opts:["Di dalamnya hukum yang benar", "Mereka itulah seburuk-buruk makhluk", "Mereka tidak berpecah belah"], ans:1}
+            ],
+            99: [
+                {q:"Apa maksud Az-Zalzalah?", opts:["Ketenangan", "Kegoncangan", "Kedamaian"], ans:1},
+                {q:"Apa yang berlaku pada bumi di hari kiamat?", opts:["Mengeluarkan segala isinya", "Menjadi rata", "Bertenang"], ans:0},
+                {q:"Amalan baik sebesar zarah akan?", opts:["Dibiarkan", "Dilihat balasannya", "Dihapus"], ans:1},
+                {q:"Padanan Maksud: 'إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا'", opts:["Manusia keluar berasingan", "Bumi menceritakan khabarnya", "Apabila bumi digoncang dahsyat"], ans:2},
+                {q:"Padanan Maksud: 'يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا'", opts:["Pada hari itu bumi menceritakan khabarnya", "Kerana Tuhanmu perintahkan", "Dan bumi mengeluarkan isinya"], ans:0}
+            ],
+            100: [
+                {q:"Al-'Adiyat bermaksud?", opts:["Kuda Perang", "Gajah", "Burung"], ans:0},
+                {q:"Manusia didapati sangat tamak kepada?", opts:["Ilmu", "Harta Benda", "Pahala"], ans:1},
+                {q:"Sifat buruk manusia yang disebut di sini ialah?", opts:["Suka tidur", "Tidak bersyukur pada Tuhan", "Kuat makan"], ans:1},
+                {q:"Padanan Maksud: 'فَٱلْمُورِيَٰتِ قَدْحًا'", opts:["Menerbangkan debu", "Mencetuskan api dengan hentakan kaki", "Kuda lari tercungap"], ans:1},
+                {q:"Padanan Maksud: 'وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ'", opts:["Dan dia sangat tamak kepada harta benda", "Menyerbu tengah musuh", "Sesungguhnya manusia tidak bersyukur"], ans:0}
+            ],
+            101: [
+                {q:"Maksud Al-Qari'ah ialah?", opts:["Hari Kiamat", "Hari Raya", "Masa"], ans:0},
+                {q:"Manusia pada hari kiamat berterbangan seperti?", opts:["Burung", "Anai-anai", "Awan"], ans:1},
+                {q:"Gunung-ganang pula menjadi seperti?", opts:["Air laut", "Bulu yang dibusur", "Besi"], ans:1},
+                {q:"Padanan Maksud: 'فَهُوَ فِى عِيشَةٍ رَّاضِيَةٍ'", opts:["Dia berada dalam kehidupan senang lenang", "Berat timbangan amalnya", "Ringan timbangannya"], ans:0},
+                {q:"Padanan Maksud: 'نَارٌ حَامِيَةٌۢ'", opts:["Apakah itu Hawiyah?", "Iaitu api yang sangat panas", "Hari menggemparkan"], ans:1}
+            ],
+            102: [
+                {q:"Manusia dilalaikan oleh perlumbaan?", opts:["Bermegah-megah dengan harta", "Mencari pahala", "Berbuat baik"], ans:0},
+                {q:"Manusia akan sedar kelalaiannya apabila masuk ke?", opts:["Masjid", "Rumah", "Kubur"], ans:2},
+                {q:"Di akhirat, manusia akan ditanya tentang?", opts:["Umur sahaja", "Segala nikmat yang diterima", "Nama rakan"], ans:1},
+                {q:"Padanan Maksud: 'أَلْهَىٰكُمُ ٱلتَّكَاثُرُ'", opts:["Jangan begitu! Kelak kamu tahu", "Kamu dilalaikan perlumbaan bermegah", "Jika kamu tahu dengan yakin"], ans:1},
+                {q:"Padanan Maksud: 'لَتَرَوُنَّ ٱلْجَحِيمَ'", opts:["Kamu masuk ke kubur", "Ditanya tentang nikmat", "Nescaya kamu akan melihat neraka Jahim"], ans:2}
+            ],
+            103: [
+                {q:"Surah Al-'Asr dimulakan dengan sumpah demi?", opts:["Matahari", "Masa", "Malam"], ans:1},
+                {q:"Sesungguhnya manusia sentiasa berada di dalam?", opts:["Kerugian", "Keuntungan", "Kegembiraan"], ans:0},
+                {q:"Kita dituntut berpesan-pesan dengan kebenaran dan?", opts:["Kekayaan", "Kesabaran", "Kelajuan"], ans:1},
+                {q:"Padanan Maksud: 'وَٱلْعَصْرِ'", opts:["Demi Masa!", "Demi Waktu Duha", "Demi Malam"], ans:0},
+                {q:"Padanan Maksud: 'إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ'", opts:["Kecuali orang beriman", "Sesungguhnya manusia dalam kerugian", "Berpesan dengan sabar"], ans:1}
+            ],
+            104: [
+                {q:"Celakalah bagi mereka yang suka?", opts:["Bersedekah", "Mengumpat & Mencela", "Tidur"], ans:1},
+                {q:"Mereka sangat suka mengira-ngira?", opts:["Bintang", "Harta", "Jari"], ans:1},
+                {q:"Pencela ini akan dicampakkan ke dalam neraka?", opts:["Firdaus", "Al-Hutamah", "Saqar"], ans:1},
+                {q:"Padanan Maksud: 'يَحْسَبُ أَنَّ مَالَهُۥٓ أَخْلَدَهُۥ'", opts:["Celaka tiap pengumpat", "Dia sangka hartanya kekalkannya", "Api Allah dinyalakan"], ans:1},
+                {q:"Padanan Maksud: 'نَارُ ٱللَّهِ ٱلْمُوقَدَةُ'", opts:["Naik membakar hati", "Api Allah yang dinyalakan", "Diikat pada tiang panjang"], ans:1}
+            ],
+            105: [
+                {q:"Tentera bergajah Abrahah dihancurkan oleh burung?", opts:["Merpati", "Ababil", "Helang"], ans:1},
+                {q:"Mereka dihancurkan dengan menggunakan batu dari?", opts:["Sijjil (tanah dibakar)", "Gunung", "Laut"], ans:0},
+                {q:"Tentera gajah musnah menjadi seperti?", opts:["Pasir", "Daun dimakan ulat", "Debu"], ans:1},
+                {q:"Padanan Maksud: 'أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍ'", opts:["Tidak lihat tindakan Tuhanmu?", "Dia jadikan rancangan jahat mereka sia-sia", "Hantar burung Ababil"], ans:1},
+                {q:"Padanan Maksud: 'فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُولٍۭ'", opts:["Lalu jadikan mereka seperti daun dimakan ulat", "Melemparkan batu Sijjil", "Tentera gajah"], ans:0}
+            ],
+            106: [
+                {q:"Suku Quraisy berniaga pada musim panas dan?", opts:["Bunga", "Luruh", "Sejuk"], ans:2},
+                {q:"Mereka diperintahkan menyembah Tuhan pemilik?", opts:["Kaabah", "Harta", "Binatang"], ans:0},
+                {q:"Allah memberi nikmat makanan dan bebas dari?", opts:["Hujan", "Ketakutan", "Kesejukan"], ans:1},
+                {q:"Padanan Maksud: 'لِإِيلَٰفِ قُرَيْشٍ'", opts:["Kebiasaan musim sejuk", "Sembah Tuhan Kaabah", "Kerana kebiasaan aman suku Quraisy"], ans:2},
+                {q:"Padanan Maksud: 'وَءَامَنَهُم مِّنْ خَوْفٍۭ'", opts:["Memberi makan hilangkan lapar", "Dan mengamankan mereka dari ketakutan", "Musim sejuk panas"], ans:1}
+            ],
+            107: [
+                {q:"Siapakah contoh pendusta agama?", opts:["Pengherdik anak yatim", "Orang berpuasa", "Orang rajin sedekah"], ans:0},
+                {q:"Kecelakaan besar bagi orang solat yang?", opts:["Khusyuk", "Lalai / Riyak", "Awal waktu"], ans:1},
+                {q:"Orang riyak ini juga enggan memberikan?", opts:["Senyuman", "Bantuan barang berguna", "Salam"], ans:1},
+                {q:"Padanan Maksud: 'وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ'", opts:["Tahukah orang dustakan agama?", "Tidak anjur beri makan orang miskin", "Mengherdik anak yatim"], ans:1},
+                {q:"Padanan Maksud: 'ٱلَّذِينَ هُمْ يُرَآءُونَ'", opts:["Lalai dari solat", "Enggan beri bantuan", "Mereka yang bertindak riyak"], ans:2}
+            ],
+            108: [
+                {q:"Maksud Al-Kauthar ialah?", opts:["Nikmat Berlimpah", "Kesusahan", "Orang Kafir"], ans:0},
+                {q:"Apakah surah paling pendek dalam Al-Quran?", opts:["Al-Ikhlas", "An-Nas", "Al-Kauthar"], ans:2},
+                {q:"Dalam surah ini, kita disuruh solat dan?", opts:["Puasa", "Korban (Sembelihan)", "Zakat"], ans:1},
+                {q:"Padanan Maksud: 'إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ'", opts:["Solat dan korban", "Kami kurniakan Al-Kauthar", "Orang benci terputus rahmat"], ans:1},
+                {q:"Padanan Maksud: 'فَصَلِّ لِرَبِّكَ وَٱنْحَرْ'", opts:["Sesungguhnya orang yang membenci", "Solat kerana Tuhanmu & sembelih korban", "Nikmat yang banyak"], ans:1}
+            ],
+            109: [
+                {q:"Al-Kafirun bermaksud?", opts:["Orang Beriman", "Orang Kafir", "Manusia"], ans:1},
+                {q:"Surah ini ajar kita supaya tegas dalam urusan?", opts:["Makan", "Harta", "Akidah/Tauhid"], ans:2},
+                {q:"Ayat 'Bagimu agamamu, dan bagiku...'?", opts:["Hartaku", "Keluargaku", "Agamaku"], ans:2},
+                {q:"Padanan Maksud: 'لَآ أَعْبُدُ مَا تَعْبُدُونَ'", opts:["Wahai orang kafir!", "Aku tidak akan sembah apa yang kamu sembah", "Kamu tak mahu sembah"], ans:1},
+                {q:"Padanan Maksud: 'لَكُمْ دِينُكُمْ وَلِىَ دِينِ'", opts:["Bagi kamu agama kamu, bagiku agamaku", "Dan aku tidak pernah sembah", "Orang-orang kafir"], ans:0}
+            ],
+            110: [
+                {q:"An-Nasr bermaksud?", opts:["Pertolongan", "Permusuhan", "Peperangan"], ans:0},
+                {q:"Pertolongan Allah datang bersama pembukaan kota?", opts:["Madinah", "Mekah", "Palestin"], ans:1},
+                {q:"Bila capai kejayaan, kita patut?", opts:["Bertasbih & mohon ampun", "Tidur", "Bersorak riak"], ans:0},
+                {q:"Padanan Maksud: 'إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ'", opts:["Bertasbih puji Tuhan", "Manusia masuk agama beramai-ramai", "Apabila datang pertolongan Allah & kemenangan"], ans:2},
+                {q:"Padanan Maksud: 'فَسَبِّحْ بِحَمْدِ رَبِّكَ'", opts:["Mohon ampun", "Maka bertasbihlah memuji Tuhanmu", "Allah Maha Penerima Taubat"], ans:1}
+            ],
+            111: [
+                {q:"Siapakah penentang Islam yang disebut binasa?", opts:["Firaun", "Abu Jahal", "Abu Lahab"], ans:2},
+                {q:"Adakah hartanya dapat selamatkannya dari neraka?", opts:["Ya", "Tidak", "Mungkin"], ans:1},
+                {q:"Isterinya disebut pembawa kayu api kerana dia?", opts:["Suka memasak", "Tukang fitnah", "Kerja kumpul kayu"], ans:1},
+                {q:"Padanan Maksud: 'سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ'", opts:["Hartanya tak tolong", "Binasa dua tangan", "Masuk ke dalam neraka marak menjulang"], ans:2},
+                {q:"Padanan Maksud: 'فِى جِيدِهَا حَبْلٌ مِّن مَّسَدٍۭ'", opts:["Di lehernya tali dari sabut dipintal", "Dan isterinya", "Pembawa kayu api"], ans:0}
+            ],
+            112: [
+                {q:"Sifat utama Allah dalam Al-Ikhlas ialah Maha?", opts:["Esa / Tunggal", "Melihat", "Kuat"], ans:0},
+                {q:"Membaca surah ini menyamai ganjaran membaca?", opts:["1/2 Al-Quran", "1/3 Al-Quran", "Semua Al-Quran"], ans:1},
+                {q:"Allah itu tidak beranak dan tidak?", opts:["Lapar", "Diperanakkan", "Mati"], ans:1},
+                {q:"Padanan Maksud: 'قُلْ هُوَ ٱللَّهُ أَحَدٌ'", opts:["Dialah Allah Yang Maha Esa", "Allah tumpuan hajat", "Tidak sesiapa setara"], ans:0},
+                {q:"Padanan Maksud: 'ٱللَّهُ ٱلصَّمَدُ'", opts:["Tidak beranak", "Tidak diperanak", "Allah tumpuan memohon sebarang hajat"], ans:2}
+            ],
+            113: [
+                {q:"Maksud Al-Falaq ialah?", opts:["Malam Gelita", "Waktu Subuh", "Manusia"], ans:1},
+                {q:"Kita berlindung dari tukang sihir yang meniup pada?", opts:["Simpulan tali", "Lilin", "Api"], ans:0},
+                {q:"Surah Al-Falaq digandingkan dengan An-Nas dipanggil?", opts:["Al-Baqarah", "Al-Mu'awwidhatain", "Al-Fatihah"], ans:1},
+                {q:"Padanan Maksud: 'مِن شَرِّ مَا خَلَقَ'", opts:["Lindung pada Tuhan Subuh", "Dari kejahatan makhluk yang dicipta", "Malam gelap gelita"], ans:1},
+                {q:"Padanan Maksud: 'وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ'", opts:["Kejahatan orang dengki apabila dengki", "Kejahatan tukang sihir", "Tuhan Subuh"], ans:0}
+            ],
+            114: [
+                {q:"Siapakah Raja sekalian manusia?", opts:["Malaikat", "Nabi", "Allah"], ans:2},
+                {q:"Syaitan membisikkan kejahatan ke dalam?", opts:["Dada manusia", "Telinga", "Mata"], ans:0},
+                {q:"Syaitan yang membisik ini terdiri dari kalangan?", opts:["Haiwan", "Jin dan manusia", "Malaikat"], ans:1},
+                {q:"Padanan Maksud: 'مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ'", opts:["Dari bisikan syaitan timbul tenggelam", "Raja manusia", "Tuhan manusia"], ans:0},
+                {q:"Padanan Maksud: 'مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ'", opts:["Bisik ke dalam dada", "Iaitu dari kalangan jin dan manusia", "Aku berlindung"], ans:1}
+            ]
+        };
+
+        surahData.forEach(s => {
+            if(quizDataMap[s.id]) s.quiz = quizDataMap[s.id];
+        });
+
+        // Snakes and Ladders Logic
+        const ladders = { 3: 15, 8: 22, 12: 24, 17: 35 };
+        const snakes = { 20: 2, 24: 5, 32: 5, 34: 21 };
+        const quranFacts = {
+            6: { title: "Juzuk Al-Quran", desc: "Al-Quran mempunyai 30 Juzuk kesemuanya.", icon: "📚" },
+            10: { title: "Bilangan Surah", desc: "Terdapat 114 Surah dalam Al-Quran.", icon: "📜" },
+            18: { title: "Ayat Pertama", desc: "Ayat pertama diturunkan adalah 'Iqra' (Bacalah).", icon: "📖" },
+            25: { title: "Nabi & Al-Quran", desc: "Al-Quran diturunkan kepada Nabi Muhammad SAW.", icon: "🕌" },
+            30: { title: "Malaikat Jibril", desc: "Malaikat Jibril yang menyampaikan wahyu Al-Quran.", icon: "✨" }
+        };
+
+        // --- Logik Pengurusan Avatar Baharu ---
+        window.openAvatarSelection = () => {
+            updateStarsUI();
+            const list = document.getElementById('avatarList');
+            list.innerHTML = avatars.map((a, i) => {
+                const isUnlocked = unlockedAvatars.includes(i);
+                return `
+                <button onclick="playSound('pop'); handleAvatarClick(${i})" class="aspect-square rounded-[1.5rem] ${a.bg} border-b-4 border-black/20 text-4xl flex flex-col items-center justify-center shadow-lg hover:scale-105 transition-transform bubbly-button relative ${!isUnlocked ? 'opacity-70 grayscale' : ''}">
+                    ${a.emoji}
+                    ${!isUnlocked ? `
+                        <div class="absolute bottom-[-10px] bg-yellow-400 text-yellow-900 text-[10px] font-black px-3 py-1 rounded-full border-2 border-yellow-500 shadow-md flex items-center gap-1 z-10 w-max">⭐ ${a.cost}</div>
+                        <div class="absolute inset-0 bg-black/40 rounded-[1.5rem] flex items-center justify-center text-3xl drop-shadow-md">🔒</div>
+                    ` : ''}
+                </button>
+                `;
+            }).join('');
+            
+            document.getElementById('closeAvatarBtn').style.display = hasSelectedAvatar ? 'block' : 'none';
+            document.getElementById('avatarModal').classList.remove('hidden');
+            document.getElementById('avatarModal').classList.add('flex');
+        };
+
+        window.handleAvatarClick = (index) => {
+            if (unlockedAvatars.includes(index)) {
+                selectAvatar(index);
+            } else {
+                const a = avatars[index];
+                if (userStars >= a.cost) {
+                    // Beli Avatar
+                    userStars -= a.cost;
+                    localStorage.setItem('qurkidz_stars', userStars);
+                    updateStarsUI();
+                    unlockedAvatars.push(index);
+                    localStorage.setItem('qurkidz_avatars', JSON.stringify(unlockedAvatars));
+                    
+                    playSound('ding');
+                    confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, zIndex: 300 });
+                    showToast(`Tahniah! Avatar ${a.emoji} telah dibuka! 🎉`);
+                    openAvatarSelection(); // Refresh list
+                } else {
+                    playSound('pop');
+                    showToast(`Bintang tak cukup! Perlu kumpul ${a.cost - userStars} ⭐ lagi.`);
+                }
+            }
+        };
+
+        window.closeAvatarSelection = () => {
+            document.getElementById('avatarModal').classList.add('hidden');
+            document.getElementById('avatarModal').classList.remove('flex');
+        };
+
+        window.selectAvatar = (index) => {
+            currentAvatar = avatars[index];
+            hasSelectedAvatar = true;
+            closeAvatarSelection();
+            if (currentView === 'play') {
+                updateToken(); // Update UI terus kalau dah dalam game
+                render(); // Render balik untuk update rupa token
+            } else {
+                changeView('play');
+            }
+        };
+
+        window.goToPlay = () => {
+            if (!hasSelectedAvatar) openAvatarSelection();
+            else changeView('play');
+        };
+
+        window.changeView = (view) => { currentView = view; render(); };
+        window.closeInfoModal = () => document.getElementById('gameInfoModal').classList.add('hidden');
+        window.closeFullSurah = () => { document.getElementById('fullSurahView').classList.add('hidden'); };
+
+        // --- Logik Pengurusan Kuiz ---
+        let currentQuizSurah = null;
+        let currentQIndex = 0;
+        let currentQuizScore = 0;
+        let quizAnswered = false;
+
+        window.startQuiz = (id) => {
+            const surah = surahData.find(s => s.id === id);
+            if (!surah || !surah.quiz) return;
+            currentQuizSurah = surah;
+            currentQIndex = 0;
+            currentQuizScore = 0;
+            document.getElementById('quizTitle').innerText = "KUIZ " + surah.name;
+            document.getElementById('quizView').classList.remove('hidden');
+            document.getElementById('quizView').classList.add('flex');
+            renderQuizQuestion();
+        };
+
+        window.closeQuiz = () => {
+            document.getElementById('quizView').classList.add('hidden');
+            document.getElementById('quizView').classList.remove('flex');
+        };
+
+        window.renderQuizQuestion = () => {
+            quizAnswered = false;
+            const qData = currentQuizSurah.quiz[currentQIndex];
+            const content = document.getElementById('quizContent');
+            
+            // Format soalan supaya teks Arab lebih jelas untuk soalan "Padanan Maksud"
+            let questionHtml = `<h2 class="text-xl font-black text-gray-800 leading-snug">${qData.q}</h2>`;
+            if (qData.q.includes("Padanan Maksud:")) {
+                const parts = qData.q.split("'");
+                if(parts.length >= 3) {
+                    questionHtml = `<h2 class="text-sm font-bold text-gray-500 mb-4 uppercase tracking-wider">${parts[0]}</h2>
+                                    <div class="font-arabic text-4xl text-emerald-800 mb-6 py-4 bg-emerald-50 rounded-2xl border-2 border-emerald-100 px-2">${parts[1]}</div>
+                                    <h2 class="text-lg font-bold text-gray-800">Pilih maksud yang betul:</h2>`;
+                }
+            }
+            
+            content.innerHTML = `
+                <div class="bg-white rounded-[2.5rem] p-6 shadow-2xl text-center space-y-5 animate-fade-in w-full max-w-sm mx-auto mt-4 mb-12">
+                    <div class="text-emerald-500 font-black text-xs uppercase tracking-widest mb-1">Soalan ${currentQIndex + 1} / ${currentQuizSurah.quiz.length}</div>
+                    ${questionHtml}
+                    <div class="space-y-3 pt-4" id="quizOptions">
+                        ${qData.opts.map((opt, i) => `
+                            <button onclick="playSound('ding'); selectQuizAnswer(${i})" id="opt-${i}" class="w-full p-4 rounded-2xl border-2 border-emerald-100 font-bold text-gray-600 hover:bg-emerald-50 hover:border-emerald-300 transition-all text-left flex justify-between items-center gap-3">
+                                <span class="text-[13px] md:text-sm leading-relaxed">${opt}</span>
+                                <span class="w-6 h-6 shrink-0 rounded-full border-2 border-emerald-200 flex items-center justify-center icon-indicator"></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="quizNextBtnContainer" class="hidden pt-4">
+                        <button onclick="playSound('pop'); nextQuizQuestion()" class="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase tracking-widest bubbly-button">Seterusnya</button>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.selectQuizAnswer = (selectedIdx) => {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const qData = currentQuizSurah.quiz[currentQIndex];
+            const isCorrect = selectedIdx === qData.ans;
+            
+            if (isCorrect) currentQuizScore++;
+
+            qData.opts.forEach((_, i) => {
+                const btn = document.getElementById(`opt-${i}`);
+                const icon = btn.querySelector('.icon-indicator');
+                if (i === qData.ans) {
+                    btn.className = "w-full p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-black text-emerald-800 transition-all text-left flex justify-between items-center gap-3";
+                    icon.innerHTML = "✓";
+                    icon.className = "w-6 h-6 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs";
+                } else if (i === selectedIdx && !isCorrect) {
+                    btn.className = "w-full p-4 rounded-2xl border-2 border-rose-500 bg-rose-100 font-black text-rose-800 transition-all text-left flex justify-between items-center gap-3";
+                    icon.innerHTML = "✕";
+                    icon.className = "w-6 h-6 shrink-0 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs";
+                } else {
+                    btn.className = "w-full p-4 rounded-2xl border-2 border-gray-100 bg-gray-50 font-bold text-gray-400 opacity-50 transition-all text-left flex justify-between items-center gap-3 cursor-not-allowed";
+                }
+            });
+
+            document.getElementById('quizNextBtnContainer').classList.remove('hidden');
+        };
+
+        window.nextQuizQuestion = () => {
+            currentQIndex++;
+            if (currentQIndex < currentQuizSurah.quiz.length) {
+                renderQuizQuestion();
+            } else {
+                // Skrin Keputusan Kuiz
+                const isPerfect = currentQuizScore === currentQuizSurah.quiz.length;
+                
+                // Beri Bintang kalau markah penuh & belum pernah claim
+                let rewardHtml = '';
+                if (isPerfect) {
+                    confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, zIndex: 200 });
+                    if (!completedQuizzes.includes(currentQuizSurah.id)) {
+                        completedQuizzes.push(currentQuizSurah.id);
+                        localStorage.setItem('qurkidz_quizzes', JSON.stringify(completedQuizzes));
+                        setTimeout(() => { 
+                            addStars(10); 
+                            showToast("Hebat! Anda dapat +10 ⭐"); 
+                        }, 1000);
+                        rewardHtml = `<div class="bg-yellow-100 text-yellow-700 font-black px-4 py-2 rounded-xl mt-4 animate-bounce">+10 Bintang Dimengani! ⭐</div>`;
+                    } else {
+                        rewardHtml = `<div class="bg-emerald-50 text-emerald-600 font-bold px-4 py-2 rounded-xl mt-4 text-xs">Anda telah menuntut bintang untuk surah ini.</div>`;
+                    }
+                }
+
+                const content = document.getElementById('quizContent');
+                content.innerHTML = `
+                    <div class="bg-white rounded-[2.5rem] p-8 shadow-2xl text-center space-y-6 animate-fade-in w-full max-w-sm mx-auto mt-12 mb-12 flex flex-col items-center">
+                        <div class="text-8xl mb-4">${isPerfect ? '🎉' : '👏'}</div>
+                        <h2 class="text-3xl font-black text-emerald-600 uppercase">Tahniah!</h2>
+                        <p class="font-bold text-gray-600">Markah Kuiz Anda:</p>
+                        <div class="text-5xl font-black ${isPerfect ? 'text-emerald-500' : 'text-orange-500'}">${currentQuizScore} / ${currentQuizSurah.quiz.length}</div>
+                        ${rewardHtml}
+                        <div class="pt-6 space-y-3 w-full">
+                            <button onclick="playSound('pop'); startQuiz(${currentQuizSurah.id})" class="w-full py-4 bg-emerald-100 text-emerald-700 rounded-2xl font-black uppercase tracking-widest bubbly-button">Main Semula</button>
+                            <button onclick="playSound('pop'); closeQuiz()" class="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase tracking-widest bubbly-button">Tutup</button>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        window.rollDice = () => {
+            if (isRolling) return;
+            isRolling = true;
+            playSound('roll');
+            const diceBtn = document.getElementById('diceBtn');
+            diceBtn.classList.add('dice-shake');
+            
+            // Animasi Warna Dadu
+            const colors = ['bg-rose-500', 'bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-purple-500', 'bg-cyan-500'];
+            
+            const rollInterval = setInterval(() => {
+                const randNum = Math.floor(Math.random() * 6) + 1;
+                const randColor = colors[Math.floor(Math.random() * colors.length)];
+                diceBtn.innerText = randNum;
+                diceBtn.className = `w-20 h-20 rounded-[2rem] text-white text-3xl font-black shadow-xl border-b-[8px] border-black/20 bubbly-button flex items-center justify-center dice-shake ${randColor}`;
+            }, 80);
+
+            setTimeout(() => {
+                clearInterval(rollInterval);
+                const roll = Math.floor(Math.random() * 6) + 1;
+                diceBtn.classList.remove('dice-shake');
+                diceBtn.innerText = roll;
+                diceBtn.className = `w-20 h-20 bg-emerald-600 rounded-[2rem] text-white text-3xl font-black shadow-xl border-b-[8px] border-emerald-800 bubbly-button flex items-center justify-center`; // Kembali ke warna asal
+                movePlayer(roll);
+                isRolling = false;
+            }, 800);
+        };
+
+        const movePlayer = (steps) => {
+            let nextPos = playerPos + steps;
+            if (nextPos > 36) nextPos = 36 - (nextPos - 36);
+            playerPos = nextPos;
+            updateToken();
+            
+            setTimeout(() => {
+                if (ladders[playerPos]) {
+                    playSound('ding');
+                    showInfoModal("YEAY! NAIK TANGGA", "Alhamdulillah, naik tangga ke petak " + ladders[playerPos], "🪜");
+                    setTimeout(() => { playerPos = ladders[playerPos]; updateToken(); }, 800);
+                } else if (snakes[playerPos]) {
+                    playSound('ding');
+                    showInfoModal("ALAMAK! KEPALA ULAR", "Ops! Turun ke ekor ular di petak " + snakes[playerPos], "🐍");
+                    setTimeout(() => { playerPos = snakes[playerPos]; updateToken(); }, 800);
+                } else if (quranFacts[playerPos]) {
+                    playSound('ding');
+                    showInfoModal(quranFacts[playerPos].title, quranFacts[playerPos].desc, quranFacts[playerPos].icon);
+                }
+                
+                if (playerPos === 36) showWinModal();
+            }, 700);
+        };
+
+        window.showInfoModal = (title, desc, icon) => {
+            document.getElementById('infoTitle').innerText = title;
+            document.getElementById('infoDesc').innerText = desc;
+            document.getElementById('infoIcon').innerText = icon;
+            document.getElementById('gameInfoModal').classList.remove('hidden');
+        };
+
+        const updateToken = () => {
+            const cell = document.getElementById(`cell-${playerPos}`);
+            const token = document.getElementById('playerToken');
+            if (cell && token) {
+                const rect = cell.getBoundingClientRect();
+                const containerRect = cell.parentElement.getBoundingClientRect();
+                token.style.left = `${cell.offsetLeft + (cell.offsetWidth/2) - 17}px`;
+                token.style.top = `${cell.offsetTop + (cell.offsetHeight/2) - 17}px`;
+            }
+        };
+
+        window.drawOverlay = () => {
+            const svg = document.getElementById('board-overlay');
+            if (!svg) return;
+            svg.innerHTML = ''; 
+            
+            const getCenter = (num) => {
+                const cell = document.getElementById(`cell-${num}`);
+                if (!cell) return null;
+                return { x: cell.offsetLeft + (cell.offsetWidth / 2), y: cell.offsetTop + (cell.offsetHeight / 2) };
+            };
+
+            Object.entries(ladders).forEach(([start, end]) => {
+                const p1 = getCenter(start);
+                const p2 = getCenter(end);
+                if (!p1 || !p2) return;
+                
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const angle = Math.atan2(dy, dx);
+                const offsetX = Math.cos(angle + Math.PI/2) * 12;
+                const offsetY = Math.sin(angle + Math.PI/2) * 12;
+
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("stroke", "#b45309"); 
+                g.setAttribute("stroke-width", "6");
+                g.setAttribute("stroke-linecap", "round");
+                
+                const rail1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                rail1.setAttribute("x1", p1.x + offsetX); rail1.setAttribute("y1", p1.y + offsetY);
+                rail1.setAttribute("x2", p2.x + offsetX); rail1.setAttribute("y2", p2.y + offsetY);
+                const rail2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                rail2.setAttribute("x1", p1.x - offsetX); rail2.setAttribute("y1", p1.y - offsetY);
+                rail2.setAttribute("x2", p2.x - offsetX); rail2.setAttribute("y2", p2.y - offsetY);
+                
+                g.appendChild(rail1);
+                g.appendChild(rail2);
+
+                const length = Math.sqrt(dx*dx + dy*dy);
+                const steps = Math.floor(length / 20); 
+                for(let i=1; i<=steps; i++) {
+                    const f = i / (steps + 1);
+                    const rx = p1.x + dx * f;
+                    const ry = p1.y + dy * f;
+                    const rung = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    rung.setAttribute("x1", rx + offsetX); rung.setAttribute("y1", ry + offsetY);
+                    rung.setAttribute("x2", rx - offsetX); rung.setAttribute("y2", ry - offsetY);
+                    g.appendChild(rung);
+                }
+                svg.appendChild(g);
+            });
+
+            Object.entries(snakes).forEach(([start, end]) => {
+                const p1 = getCenter(start); 
+                const p2 = getCenter(end);   
+                if (!p1 || !p2) return;
+                
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const perpX = -dy * 0.3;
+                const perpY = dx * 0.3;
+                
+                const pathStr = `M ${p1.x} ${p1.y} C ${p1.x + perpX} ${p1.y + perpY}, ${p2.x - perpX} ${p2.y - perpY}, ${p2.x} ${p2.y}`;
+
+                const bg = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                bg.setAttribute("d", pathStr);
+                bg.setAttribute("stroke", "#047857"); 
+                bg.setAttribute("stroke-width", "16");
+                bg.setAttribute("fill", "none");
+                bg.setAttribute("stroke-linecap", "round");
+                
+                const body = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                body.setAttribute("d", pathStr);
+                body.setAttribute("stroke", "#34d399"); 
+                body.setAttribute("stroke-width", "10");
+                body.setAttribute("fill", "none");
+                body.setAttribute("stroke-linecap", "round");
+
+                const head = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                head.setAttribute("cx", p1.x);
+                head.setAttribute("cy", p1.y);
+                head.setAttribute("r", "12");
+                head.setAttribute("fill", "#059669"); 
+                
+                const eye1 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                eye1.setAttribute("cx", p1.x - 4);
+                eye1.setAttribute("cy", p1.y - 3);
+                eye1.setAttribute("r", "2.5");
+                eye1.setAttribute("fill", "white");
+                
+                const eye2 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                eye2.setAttribute("cx", p1.x + 4);
+                eye2.setAttribute("cy", p1.y - 3);
+                eye2.setAttribute("r", "2.5");
+                eye2.setAttribute("fill", "white");
+
+                svg.appendChild(bg);
+                svg.appendChild(body);
+                svg.appendChild(head);
+                svg.appendChild(eye1);
+                svg.appendChild(eye2);
+            });
+        };
+
+        const showWinModal = () => {
+            playSound('ding');
+            confetti({ particleCount: 250, spread: 100, origin: { y: 0.5 }, zIndex: 200, ticks: 300 });
+            
+            // Sentiasa beri bintang setiap kali menang Dam Ular!
+            setTimeout(() => {
+                addStars(20);
+                showToast("Juara Dam Ular! +20 ⭐");
+            }, 1000);
+
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 z-[110] flex items-center justify-center p-4 bg-emerald-900/95 backdrop-blur-md animate-fade-in";
+            // Nama pengguna dipaparkan bila menang
+            modal.innerHTML = `<div class="text-center text-white"><div class="text-9xl mb-6">🎉</div><h2 class="text-4xl font-black uppercase mb-2 text-emerald-300">Tahniah, ${userName}!</h2><p class="font-bold text-xl mb-4 text-emerald-100">Tamat Perjalanan Al-Quran!</p><div class="bg-yellow-500/20 border-2 border-yellow-400 text-yellow-300 font-black px-6 py-3 rounded-2xl mb-10 w-max mx-auto animate-pulse flex items-center gap-2 text-xl"><span>+20</span> <span class="text-3xl">⭐</span></div><button onclick="playSound('pop'); location.reload()" class="bg-emerald-500 text-white border-b-4 border-emerald-700 px-14 py-5 rounded-[2rem] font-black uppercase tracking-widest shadow-2xl bubbly-button">Main Semula</button></div>`;
+            document.body.appendChild(modal);
+        };
+
+        window.showSurahDetail = (id) => {
+            const surah = surahData.find(s => s.id === id);
+            
+            // Ganjaran membaca Surah buat kali pertama
+            if (!readSurahs.includes(id)) {
+                readSurahs.push(id);
+                localStorage.setItem('qurkidz_read', JSON.stringify(readSurahs));
+                setTimeout(() => {
+                    addStars(5);
+                    showToast(`Selesai Membaca! +5 ⭐`);
+                }, 1500); // Muncul selepas 1.5 saat mula membaca
+            }
+
+            const content = document.getElementById('fullSurahContent');
+            document.getElementById('fullSurahTitle').innerText = surah.name;
+            
+            // Tambah Bismillah bagi semua surah kecuali Al-Fatihah (Teks cerah untuk tema gelap)
+            let bismillahHtml = '';
+            if (surah.id !== 1) {
+                bismillahHtml = `<div class="font-arabic text-4xl text-center text-emerald-200 mb-8 mt-2 drop-shadow-md">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+            }
+
+            // Tambah ilustrasi SVG spesifik untuk Surah At-Tin
+            let specialImageHtml = '';
+            if (surah.id === 95) {
+                specialImageHtml = `
+                <div class="flex flex-col items-center justify-center mb-6 mt-4">
+                    <div class="bg-emerald-900 p-5 rounded-[2rem] border border-emerald-800 shadow-xl mb-3 flex gap-4 items-center justify-center">
+                        <svg viewBox="0 0 100 100" class="w-20 h-20 drop-shadow-md">
+                            <path d="M45 85 C 15 85 10 45 30 30 C 45 20 48 10 48 5 C 48 10 52 20 65 30 C 85 45 80 85 45 85 Z" fill="#7c3aed" stroke="#4c1d95" stroke-width="3" />
+                            <path d="M48 5 Q 55 -5 65 10" fill="none" stroke="#4d7c0f" stroke-width="4" stroke-linecap="round" />
+                            <path d="M60 5 C 75 -5 85 15 70 25 C 60 30 50 15 60 5 Z" fill="#65a30d" />
+                        </svg>
+                        <div class="text-3xl text-emerald-300 font-black">&</div>
+                        <svg viewBox="0 0 100 100" class="w-20 h-20 drop-shadow-md">
+                            <path d="M50 85 C 25 85 20 45 35 25 C 45 10 65 10 75 25 C 90 45 85 85 50 85 Z" fill="#84cc16" stroke="#4d7c0f" stroke-width="3" />
+                            <circle cx="65" cy="35" r="5" fill="#bef264" opacity="0.7"/>
+                            <path d="M55 13 Q 50 -5 35 5" fill="none" stroke="#4d7c0f" stroke-width="4" stroke-linecap="round" />
+                            <path d="M40 0 C 20 -5 15 15 30 20 C 45 25 55 10 40 0 Z" fill="#4d7c0f" />
+                        </svg>
+                    </div>
+                    <span class="text-[10px] font-black text-emerald-300 uppercase tracking-widest bg-emerald-950 border border-emerald-800 px-4 py-1.5 rounded-full">Buah Tin & Zaitun</span>
+                </div>`;
+            }
+
+            // Semua kotak div di bawah ditukar kepada warna pejal (solid bg-emerald-900, bg-blue-950 dsb)
+            content.innerHTML = `
+                <div class="space-y-6 pb-12 pt-2">
+                    <div class="text-center space-y-3">
+                        <div class="text-7xl mb-2 drop-shadow-md">${surah.icon}</div>
+                        <h2 class="text-3xl font-black text-white uppercase">${surah.name}</h2>
+                        <p class="text-emerald-300 font-bold italic text-sm">"${surah.summary}"</p>
+                    </div>
+                    
+                    ${specialImageHtml}
+
+                    <div class="bg-blue-950 p-5 rounded-[2rem] border border-blue-900 shadow-inner">
+                        <h4 class="text-[11px] font-black text-blue-400 uppercase mb-2">Fakta Menarik</h4>
+                        <p class="text-[13px] font-bold text-blue-200">${surah.fact}</p>
+                    </div>
+
+                    ${bismillahHtml}
+
+                    <div class="space-y-4">
+                        ${surah.ayats.map((a, index) => `<div class="bg-emerald-900 rounded-[2rem] p-5 md:p-6 border border-emerald-800 shadow-lg"><div class="flex justify-between items-start gap-4"><span class="w-8 h-8 rounded-full bg-emerald-950 text-emerald-300 flex items-center justify-center text-[10px] font-black shrink-0 border border-emerald-800">${index + 1}</span><div class="font-arabic text-3xl mb-4 text-right flex-1 text-white leading-loose">${a.ar}</div></div><div class="bg-emerald-950 p-4 rounded-2xl border-l-4 border-emerald-500 font-bold text-emerald-200/90 italic text-[13px]">"${a.taf}"</div></div>`).join('')}
+                    </div>
+                    <div class="space-y-3 pt-2">
+                        <h4 class="text-[12px] font-black text-amber-400 uppercase ml-2">Ibrah</h4>
+                        <div class="grid gap-2">${surah.lessons.map(l => `<div class="bg-amber-950 p-4 rounded-2xl border border-amber-900 shadow-inner text-[13px] font-bold text-amber-200/90 flex items-start gap-3"><span class="text-amber-400 shrink-0 mt-0.5">🌟</span> <span>${l}</span></div>`).join('')}</div>
+                    </div>
+                </div>`;
+            document.getElementById('fullSurahView').classList.remove('hidden'); 
+            document.getElementById('fullSurahView').classList.add('flex');
+        };
+
+        const render = () => {
+            // Update ui bintang setiap kali render skrin baru
+            updateStarsUI();
+            
+            const main = document.getElementById('mainContent');
+            const backBtn = document.getElementById('backBtn');
+            const body = document.body;
+            
+            main.className = "flex-1 p-4 z-10 scrollable no-scrollbar pb-32";
+
+            if (currentView === 'home') {
+                body.classList.add('starry-bg'); // Pasang semula bintang
+                backBtn.classList.add('hidden');
+                main.innerHTML = `<div class="animate-fade-in pt-12 text-center space-y-10">
+                    <div class="mx-auto flex flex-col items-center">
+                        <div class="logo-container">
+                            <svg viewBox="0 0 400 240" class="main-logo" xmlns="http://www.w3.org/2000/svg">
+                                <path class="st-dark f-yellow" d="M 275 45 A 25 25 0 1 1 250 90 A 32 32 0 1 0 275 45 Z" />
+                                <path class="st-dark f-yellow" d="M 265 60 L 267 65 L 273 65 L 268 69 L 270 75 L 265 71 L 260 75 L 262 69 L 257 65 L 263 65 Z" />
+                                <path class="st-dark f-green" d="M 115 125 Q 160 105 200 145 Q 240 105 285 125 L 285 135 Q 240 115 200 155 Q 160 115 115 135 Z" />
+                                <path class="st-dark f-cream" d="M 120 120 Q 160 100 200 140 Q 240 100 280 120 L 270 70 Q 235 55 200 95 Q 165 55 130 70 Z" />
+                                <path class="st-dark" d="M 200 95 L 200 140" />
+                                <path class="st-dark" fill="none" d="M 125 85 Q 160 70 200 110" />
+                                <path class="st-dark" fill="none" d="M 122 102 Q 160 85 200 125" />
+                                <path class="st-dark" fill="none" d="M 275 85 Q 240 70 200 110" />
+                                <path class="st-dark" fill="none" d="M 278 102 Q 240 85 200 125" />
+                                <text x="200" y="215" text-anchor="middle" class="text-stroke"><tspan class="f-green">Qur</tspan><tspan class="f-blue">Kidz</tspan></text>
+                                <text x="200" y="215" text-anchor="middle" class="text-fill"><tspan class="f-green">Qur</tspan><tspan class="f-blue">Kidz</tspan></text>
+                            </svg>
+                        </div>
+                    </div>
+                    <h2 class="text-4xl font-black text-white uppercase tracking-tighter px-4 mt-2">Ahlan Wasahlan,<br/><span class="text-emerald-300 underline">${userName || 'Kawan'}!</span> </h2>
+                    <div class="space-y-4 px-4 mt-6">
+                        <button onclick="playSound('pop'); changeView('explore')" class="w-full bg-emerald-600 p-6 rounded-[2rem] text-white flex items-center gap-4 shadow-xl border-b-8 border-emerald-800 bubbly-button">
+                            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-2xl">📖</div>
+                            <div class="text-left flex-1"><h3 class="font-black uppercase">Teroka Surah</h3><p class="text-[8px] opacity-80 uppercase font-black">Al-Fatihah & Juz Amma</p></div>
+                        </button>
+                        <button onclick="playSound('pop'); goToPlay()" class="w-full bg-sky-500 p-6 rounded-[2rem] text-white flex items-center gap-4 shadow-xl border-b-8 border-sky-700 bubbly-button">
+                            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-2xl">🎲</div>
+                            <div class="text-left flex-1"><h3 class="font-black uppercase">Main</h3><p class="text-[8px] opacity-80 uppercase font-black">Edisi Juz Amma</p></div>
+                        </button>
+                    </div>
+                </div>`;
+            } else if (currentView === 'explore') {
+                body.classList.add('starry-bg'); // KEKALKAN bintang berkelip pada halaman pilihan surah!
+                backBtn.classList.remove('hidden'); backBtn.onclick = () => { playSound('pop'); changeView('home'); };
+                
+                main.className = "flex-1 p-4 md:p-6 z-10 scrollable no-scrollbar pb-32";
+                
+                main.innerHTML = `<div class="space-y-6">
+                    <div class="px-2 pt-2">
+                        <h2 class="text-3xl font-black text-white uppercase tracking-tighter">Teroka Surah</h2>
+                        <p class="text-[11px] font-black text-emerald-300 uppercase tracking-[0.2em] mt-1">Belajar Makna & Tafsir</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4">${surahData.map(s => `
+                    <div class="surah-card bg-emerald-900 p-4 rounded-[2rem] border border-emerald-800 flex items-center gap-4 shadow-lg hover:bg-emerald-800 transition-all">
+                        <div onclick="playSound('pop'); showSurahDetail(${s.id})" class="w-14 h-14 bg-emerald-950 rounded-2xl flex items-center justify-center text-2xl shrink-0 cursor-pointer border border-emerald-800 shadow-inner">${s.icon}</div>
+                        <div onclick="playSound('pop'); showSurahDetail(${s.id})" class="flex-1 cursor-pointer">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-black text-white text-lg uppercase">${s.name}</h3>
+                                <span class="bg-emerald-950 text-emerald-300 px-3 py-1 rounded-full text-[8px] font-black uppercase shadow-inner border border-emerald-800">No: ${s.id}</span>
+                            </div>
+                            <p class="text-xs font-bold text-emerald-400 italic">Maksud: ${s.meaning}</p>
+                        </div>
+                        <button onclick="event.stopPropagation(); playSound('pop'); startQuiz(${s.id})" class="shrink-0 bg-emerald-800 hover:bg-emerald-700 text-emerald-200 p-3 rounded-2xl font-black text-xs flex flex-col items-center justify-center gap-1 transition-colors bubbly-button w-16 h-16 shadow-inner border border-emerald-700">
+                            <span class="text-xl leading-none">❓</span>
+                            <span class="uppercase text-[9px] tracking-wider leading-none mt-1">Kuiz</span>
+                        </button>
+                    </div>
+                `).join('')}</div></div>`;
+            } else if (currentView === 'play') {
+                body.classList.add('starry-bg'); // Pasang semula bintang bila main game
+                backBtn.classList.remove('hidden'); backBtn.onclick = () => { playSound('pop'); changeView('home'); };
+                
+                let cells = [];
+                for (let r = 5; r >= 0; r--) {
+                    let rowCells = [];
+                    for (let c = 0; c < 6; c++) {
+                        let num = ((5 - r) % 2 === 0) ? ((5 - r) * 6 + (c + 1)) : ((5 - r) * 6 + (6 - c));
+                        rowCells.push(num);
+                    }
+                    cells.push(...rowCells);
+                }
+                cells.reverse();
+
+                main.innerHTML = `
+                <div class="animate-fade-in space-y-6 text-center">
+                    <div class="px-2 flex justify-between items-center">
+                        <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Dam Ular Al-Quran</h2>
+                        <button onclick="playSound('pop'); openAvatarSelection()" class="bg-emerald-800/50 text-emerald-200 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-2 hover:bg-emerald-700/60">
+                            <span>Tukar Avatar</span> <span class="text-base leading-none">${currentAvatar.emoji}</span>
+                        </button>
+                    </div>
+                    <div class="board-container bg-white shadow-2xl relative">
+                        <div id="playerToken" class="player-token cursor-pointer" onclick="playSound('pop'); openAvatarSelection()">
+                            <div class="w-full h-full ${currentAvatar.bg} rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white text-[18px] animate-pulse">${currentAvatar.emoji}</div>
+                        </div>
+                        <div class="game-grid relative">
+                            ${cells.map(num => `
+                                <div id="cell-${num}" class="game-cell ${num === 36 ? 'cell-finish' : 'bg-slate-50'} text-slate-500 border border-slate-100 relative z-10">
+                                    <span class="z-10 relative drop-shadow-sm">${num === 36 ? '🏁' : (quranFacts[num] ? '✨' : num)}</span>
+                                </div>
+                            `).join('')}
+                            <svg id="board-overlay" class="absolute top-0 left-0 w-full h-full pointer-events-none z-20"></svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center gap-4 mt-4">
+                        <button id="diceBtn" onclick="rollDice()" class="w-20 h-20 bg-emerald-600 rounded-[2rem] text-white text-3xl font-black shadow-xl border-b-[8px] border-emerald-800 bubbly-button flex items-center justify-center">🎲</button>
+                        <p class="text-[10px] font-black uppercase text-emerald-200/60 tracking-widest">Klik Dadu</p>
+                    </div>
+                </div>`;
+                setTimeout(() => { updateToken(); drawOverlay(); }, 300);
+            }
+        };
+        
+        window.onload = () => {
+            render();
+            // Jika pengguna belum pernah isi nama, paparkan modal
+            if (!userName) {
+                document.getElementById('nameModal').classList.remove('hidden');
+                document.getElementById('nameModal').classList.add('flex');
+            }
+        };
+        
+        window.onresize = () => {
+            updateToken();
+            if (currentView === 'play') drawOverlay();
+        };
+    </script>
+</body>
+</html>
